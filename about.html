@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Abundant Solutions</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .founder-section {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            align-items: center;
+            margin-bottom: 5rem;
+        }
+        @media (min-width: 768px) {
+            .founder-section {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+        }
+        .founder-image {
+            flex: 1;
+            max-width: 400px;
+        }
+        .founder-image img {
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        .founder-text {
+            flex: 2;
+        }
+        .mission-vision {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            margin-top: 4rem;
+            padding-top: 4rem;
+            border-top: 1px solid var(--accent-color);
+        }
+        @media (min-width: 768px) {
+            .mission-vision {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">Abundant Solutions</a>
+            <button class="mobile-nav-toggle" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="solutions.html">Solutions</a></li>
+                    <li><a href="impact.html">Impact</a></li>
+                    <li><a href="portfolio.html">Portfolio</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="flow-content" style="text-align: center; margin-bottom: 4rem;">
+            <h2>About Abundant Solutions</h2>
+            <p style="margin: 0 auto;">We are more than just an agency; we are your dedicated partner in progress.</p>
+        </div>
+
+        <section class="founder-section">
+            <div class="founder-image">
+                <img src="images/pic_Abundant-Solutions-photo.jpg" alt="Yolokazi Matika, Founder of Abundant Solutions">
+            </div>
+            <div class="founder-text flow-content">
+                <h2>Meet Yolokazi Matika</h2>
+                <p>Hello! I am Yolokazi Matika, the founder and driving force behind Abundant Solutions. With a deep passion for community development and business growth, I established this company to bridge the gap between impactful ideas and tangible success.</p>
+                <p>My journey has always been rooted in the belief that true progress is achieved when we uplift those around us. Through Abundant Solutions, I aim to provide businesses and organizations with the strategies they need to thrive, while ensuring that community empowerment remains at the heart of everything we do.</p>
+                <p>We are a holistic partner, committed to fostering growth, creativity, and meaningful connections in every project we undertake.</p>
+            </div>
+        </section>
+
+        <section class="mission-vision">
+            <div class="flow-content">
+                <h2>Our Mission</h2>
+                <p>To empower businesses and communities by providing tailored marketing, business development, and creative solutions. We strive to be a catalyst for sustainable growth and positive social impact, ensuring our partners reach their fullest potential.</p>
+            </div>
+            <div class="flow-content">
+                <h2>Our Vision</h2>
+                <p>To be the premier "partner in progress" for organizations worldwide, recognized for our commitment to authenticity, community upliftment, and delivering results that matter. We envision a business landscape where success and social responsibility go hand in hand.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 Abundant Solutions. All rights reserved.</p>
+            <div class="social-links">
+                <a href="#">LinkedIn</a>
+                <a href="#">Instagram</a>
+                <a href="#">Twitter</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
