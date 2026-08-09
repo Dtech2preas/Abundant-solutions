@@ -228,12 +228,16 @@ footer {
     display: none;
     background: none;
     border: none;
-    font-size: 1.5rem;
+    font-size: 2rem;
     cursor: pointer;
     color: var(--primary-color);
 }
 
 @media (max-width: 768px) {
+    header {
+        padding: 1rem 1rem;
+    }
+
     nav ul {
         display: none;
         flex-direction: column;
@@ -257,6 +261,10 @@ footer {
 
     .mobile-nav-toggle {
         display: block;
+    }
+
+    .hero {
+        padding: 3rem 0;
     }
 
     .hero h1 {
