@@ -195,6 +195,51 @@ footer {
     color: var(--text-color);
 }
 
+/* Carousel Gallery */
+.carousel-gallery {
+    display: flex;
+    overflow-x: auto;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch; /* For smooth scrolling on iOS */
+    scrollbar-width: thin; /* Firefox */
+    scrollbar-color: var(--primary-color) var(--accent-color);
+}
+
+.carousel-gallery::-webkit-scrollbar {
+    height: 8px;
+}
+
+.carousel-gallery::-webkit-scrollbar-track {
+    background: var(--accent-color);
+    border-radius: 4px;
+}
+
+.carousel-gallery::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color);
+    border-radius: 4px;
+}
+
+.carousel-gallery img {
+    flex: 0 0 auto;
+    width: 80%; /* Adjust width as needed for mobile, it will be bounded by max-width */
+    max-width: 400px; /* Keep reasonable size on desktop */
+    height: 300px;
+    object-fit: cover;
+    border-radius: 8px;
+    scroll-snap-align: start;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 768px) {
+    .carousel-gallery img {
+        width: 300px; /* Specific size for desktop */
+        height: 250px;
+    }
+}
+
 /* Unboxed Grid Sections */
 .unboxed-grid {
     display: grid;
