@@ -43,17 +43,12 @@
         </div>
     </footer>
 
-    <script src="js/main.js"></script>
+    <script src="js/script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-                    ? '/api'
-                    : 'https://winter-cloud-04a2.dtech2services.workers.dev/api';
-
-                const res = await fetch(`${API_URL}/news`);
-                if (res.ok) {
-                    const { data } = await res.json();
+                const data = await fetchContent('news');
+                if (data) {
                     document.getElementById('news-header-title').textContent = data.header.title;
 
                     const list = document.getElementById('news-list');
@@ -61,10 +56,22 @@
                         data.items.forEach(news => {
                             const div = document.createElement('div');
                             div.className = 'card fade-in';
+                            let galleryHTML = '';
+                            if (news.gallery && news.gallery.length > 0) {
+                                galleryHTML = '<div class="gallery-slider" style="display: flex; overflow-x: auto; gap: 0.5rem; margin-top: 1rem; padding-bottom: 0.5rem;">';
+                                news.gallery.forEach(g => {
+                                    if (g.image) {
+                                        galleryHTML += `<img src="${g.image}" alt="News image" style="height: 150px; width: auto; border-radius: 4px; flex-shrink: 0;">`;
+                                    }
+                                });
+                                galleryHTML += '</div>';
+                            }
+
                             div.innerHTML = `
                                 <h3>${news.title}</h3>
                                 <p><em>${news.date}</em></p>
                                 <p>${news.content}</p>
+                                ${galleryHTML}
                             `;
                             list.appendChild(div);
                         });

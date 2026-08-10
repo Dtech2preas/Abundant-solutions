@@ -43,17 +43,12 @@
         </div>
     </footer>
 
-    <script src="js/main.js"></script>
+    <script src="js/script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-                    ? '/api'
-                    : 'https://winter-cloud-04a2.dtech2services.workers.dev/api'; // The worker URL
-
-                const res = await fetch(`${API_URL}/products`);
-                if (res.ok) {
-                    const { data } = await res.json();
+                const data = await fetchContent('products');
+                if (data) {
                     document.getElementById('products-header-title').textContent = data.header.title;
 
                     const list = document.getElementById('products-list');
@@ -65,8 +60,8 @@
                                 <img src="${prod.image}" alt="${prod.name}" style="width:100%; height:auto; border-radius:8px;">
                                 <h3>${prod.name}</h3>
                                 <p>${prod.description}</p>
-                                <p><strong>Price:</strong> ${prod.priceType === \'free\' ? \'Free\' : (prod.priceType === \'hourly\' ? \'R\' + prod.price + \'/hr\' : \'R\' + prod.price)}</p>
-                                <a href="https://wa.me/27734273295?text=Hi, I am interested in ${encodeURIComponent(prod.name)}" target="_blank" class="btn btn-primary" style="display:inline-block; margin-top:10px;">Inquire via WhatsApp</a>
+                                <p><strong>Price:</strong> ${prod.priceType === 'free' ? 'Free' : (prod.priceType === 'hourly' ? 'R' + prod.price + '/hr' : 'R' + prod.price)}</p>
+                                <a href="https://wa.me/27634847702?text=Hi, I am interested in ${encodeURIComponent(prod.name)}" target="_blank" class="btn btn-primary" style="display:inline-block; margin-top:10px;">Inquire via WhatsApp</a>
                             `;
                             list.appendChild(div);
                         });
