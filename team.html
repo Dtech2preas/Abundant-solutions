@@ -39,17 +39,12 @@
         </div>
     </footer>
 
-    <script src="js/main.js"></script>
+    <script src="js/script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-                    ? '/api'
-                    : 'https://winter-cloud-04a2.dtech2services.workers.dev/api';
-
-                const res = await fetch(`${API_URL}/team`);
-                if (res.ok) {
-                    const { data } = await res.json();
+                const data = await fetchContent('team');
+                if (data) {
                     document.getElementById('team-header-title').textContent = data.header.title;
 
                     const list = document.getElementById('team-list');

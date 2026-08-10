@@ -239,6 +239,39 @@ function renderImpactContent(data) {
 function renderPortfolioContent(data) {
     const header = document.getElementById('portfolio-header');
     if (header) header.innerHTML = `<h2>${data.header.title}</h2><p style="margin: 0 auto;">${data.header.subtitle}</p>`;
+
+    const list = document.getElementById('portfolio-list');
+    if (list) {
+        if (data.items && data.items.length > 0) {
+            list.innerHTML = '';
+            data.items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'card fade-in';
+
+                let galleryHTML = '';
+                if (item.gallery && item.gallery.length > 0) {
+                    galleryHTML = '<div class="gallery-slider" style="display: flex; overflow-x: auto; gap: 0.5rem; margin-top: 1rem; padding-bottom: 0.5rem;">';
+                    item.gallery.forEach(g => {
+                        if (g.image) {
+                            galleryHTML += `<img src="${g.image}" alt="Gallery image" style="height: 100px; width: auto; border-radius: 4px; flex-shrink: 0;">`;
+                        }
+                    });
+                    galleryHTML += '</div>';
+                }
+
+                div.innerHTML = `
+                    <img src="${item.image}" alt="${item.title}" style="width:100%; height:auto; border-radius:8px; margin-bottom:1rem;">
+                    <h3>${item.title}</h3>
+                    <p><strong>Client:</strong> ${item.client}</p>
+                    <p>${item.description}</p>
+                    ${galleryHTML}
+                `;
+                list.appendChild(div);
+            });
+        } else {
+            list.innerHTML = '<p>No portfolio items available at the moment.</p>';
+        }
+    }
 }
 
 function renderContactContent(data) {
