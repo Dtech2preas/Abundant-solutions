@@ -495,7 +495,7 @@ async function renderTrashManager(container) {
 
 // --- Users Manager ---
 async function renderUserManager(container) {
-    container.innerHTML = `<h3>Manage Users</h3><div id="users-list">Loading users...</div><button class="btn btn-secondary" onclick="showUserForm(document.getElementById('admin-content-area'))" style="margin-top:1rem;">+ Add New User</button>`;
+    container.innerHTML = `<h3>Manage Users</h3><div id="users-list">Loading users...</div><button class="btn btn-secondary" onclick="window.showUserForm(document.getElementById('admin-content-area'))" style="margin-top:1rem;">+ Add New User</button>`;
     try {
         const res = await fetchWithAuth(`${API_URL}/admin/users`);
         const result = await res.json();
