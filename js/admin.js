@@ -29,6 +29,22 @@ document.addEventListener('DOMContentLoaded', () => {
     checkSession();
     document.getElementById('login-form').addEventListener('submit', handleLogin);
     document.getElementById('logout-btn').addEventListener('click', handleLogout);
+
+    const mobileSidebarToggle = document.querySelector('.mobile-sidebar-toggle');
+    const closeSidebarBtn = document.querySelector('.close-sidebar-btn');
+    const sidebar = document.getElementById('admin-sidebar');
+
+    if (mobileSidebarToggle && sidebar) {
+        mobileSidebarToggle.addEventListener('click', () => {
+            sidebar.classList.add('open');
+        });
+    }
+
+    if (closeSidebarBtn && sidebar) {
+        closeSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+        });
+    }
 });
 
 function showToast(msg, type='success') {
@@ -134,6 +150,10 @@ function renderSidebar() {
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             a.classList.add('active');
             loadSection(sec.id, sec.label);
+            const sidebar = document.getElementById('admin-sidebar');
+            if (sidebar) {
+                sidebar.classList.remove('open');
+            }
         };
         nav.appendChild(a);
     });
@@ -170,6 +190,23 @@ async function loadSection(id, label) {
 
             if (data.success) {
                 currentData = data.data;
+                if (!currentData || (typeof currentData === 'object' && Object.keys(currentData).length === 0)) {
+                    // Try to fetch fallback data from local data.json if KV is empty for this section
+                    try {
+                        const fallbackRes = await fetch('../data.json');
+                        if (fallbackRes.ok) {
+                            const fallbackData = await fallbackRes.json();
+                            if (fallbackData[`site:${id}`]) {
+                                currentData = fallbackData[`site:${id}`];
+                            }
+                        }
+                    } catch(e) {
+                        console.log("Could not load fallback data", e);
+                    }
+                }
+
+                if (!currentData) currentData = {};
+
                 renderContentEditor(id, container);
             } else {
                 container.innerHTML = `<p class="error-message">Error loading section: ${data.error}</p>`;
@@ -178,6 +215,16 @@ async function loadSection(id, label) {
     } catch (e) {
         container.innerHTML = `<p class="error-message">Failed to load content.</p>`;
         console.error(e);
+
+        // As a last resort fallback, still try to render empty editor
+        if (id !== 'users' && id !== 'drafts' && id !== 'trash' && id !== 'settings') {
+            try {
+                currentData = {};
+                renderContentEditor(id, container);
+            } catch(renderErr) {
+                console.error("Failed to render fallback editor", renderErr);
+            }
+        }
     }
 }
 
@@ -204,6 +251,10 @@ function getFriendlyLabel(key) {
 
 // Recursive function to build UI forms from JSON
 function buildFormEditor(data, path = []) {
+    if (data === undefined || data === null) {
+        return document.createElement('div');
+    }
+
     const wrapper = document.createElement('div');
 
     if (typeof data === 'string') {

@@ -31,10 +31,12 @@
 
         <!-- Dashboard Screen -->
         <div id="dashboard-screen" class="screen hidden">
-            <aside class="sidebar">
+            <button class="mobile-sidebar-toggle" aria-label="Toggle sidebar">☰ Menu</button>
+            <aside class="sidebar" id="admin-sidebar">
                 <div class="sidebar-header">
                     <h2>Admin Panel</h2>
                     <p id="user-info"></p>
+                    <button class="close-sidebar-btn" aria-label="Close sidebar">✕</button>
                 </div>
                 <nav id="sidebar-nav">
                     <!-- Nav items populated via JS -->
