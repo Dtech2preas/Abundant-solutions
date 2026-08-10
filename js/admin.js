@@ -261,8 +261,8 @@ function buildFormEditor(data, path = []) {
         const group = document.createElement('div');
         group.className = 'form-group';
 
-        const isImage = data.match(/\.(jpeg|jpg|gif|png)$/i) || data.includes('imgur.com') || data.includes('imgbb.com') || (path.length > 0 && path[path.length - 1].toLowerCase().includes('image'));
-        const pathKey = path.length > 0 ? path[path.length - 1] : 'Value';
+        const pathKey = path.length > 0 ? String(path[path.length - 1]) : 'Value';
+        const isImage = data.match(/\.(jpeg|jpg|gif|png)$/i) || data.includes('imgur.com') || data.includes('imgbb.com') || (pathKey.toLowerCase().includes('image') && !pathKey.toLowerCase().includes('alt'));
         const labelText = getFriendlyLabel(pathKey);
 
         if (isImage) {
