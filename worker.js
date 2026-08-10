@@ -44,7 +44,7 @@ export default {
                 users: [{
                     id: "admin-1",
                     username: "Yolokazi",
-                    passwordHash: "22067fc99f67a21be141c2ad44a0e2ec291fc21be5bc74f51e0ccf1a07bbdf83", // Yolomthi@2026
+                    passwordHash: "17a9bb8b5878ee6a1aa9ab5821aeea849f57de8c239c30a12183edb1ab52500f", // Yolomthi@2026
                     role: "Administrator",
                     permissions: { fullAccess: true }
                 }]
