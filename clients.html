@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clients & Partners - Abundant Solutions</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="https://i.ibb.co/6803pZz/AS-LOGO-1.png" alt="Abundant Solutions Logo">
+        </div>
+        <nav>
+            <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="clients.html" class="active">Clients</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header text-center padding-y">
+            <h1 id="clients-header-title" class="fade-in">Our Clients & Partners</h1>
+        </section>
+
+        <section class="clients-section container padding-y">
+            <div id="clients-list" class="grid-layout fade-in" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem;">
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 Abundant Solutions. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+                    ? '/api'
+                    : 'https://winter-cloud-04a2.dtech2services.workers.dev/api';
+
+                const res = await fetch(`${API_URL}/clients`);
+                if (res.ok) {
+                    const { data } = await res.json();
+                    document.getElementById('clients-header-title').textContent = data.header.title;
+
+                    const list = document.getElementById('clients-list');
+                    if (data.items && data.items.length > 0) {
+                        data.items.forEach(client => {
+                            const div = document.createElement('div');
+                            div.className = 'fade-in';
+                            div.innerHTML = `
+                                <a href="${client.website}" target="_blank" title="${client.name}">
+                                    <img src="${client.logo}" alt="${client.name}" style="max-width:200px; max-height:100px; filter: grayscale(100%); transition: filter 0.3s;" onmouseover="this.style.filter='grayscale(0%)'" onmouseout="this.style.filter='grayscale(100%)'">
+                                </a>
+                            `;
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.innerHTML = '<p>No clients listed yet.</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching clients:', error);
+                document.getElementById('clients-list').innerHTML = '<p>Failed to load clients.</p>';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,331 +1,380 @@
 {
-  "site:home": {
-    "hero": {
-      "title": "Grow With Abundant Solutions",
-      "subtitle": "We are a vibrant marketing, branding, and enterprise development company based in Gqeberha, South Africa. We help businesses, organizations, and entrepreneurs grow through innovative and impactful solutions.",
-      "buttonText": "Book a Consultation",
-      "buttonLink": "contact.html"
-    },
-    "sections": [
-      {
-        "id": "create",
-        "title": "Your Partner in Progress",
-        "paragraphs": [
-          "We provide high-quality, affordable, and innovative services tailored to meet each client's unique goals. Whether you need to enhance brand visibility, foster customer engagement, or drive sustainable growth, we are here to help.",
-          "We believe every brand has a powerful story worth telling. With 5 years of experience, we operate as a partner in progress, combining creativity, innovation, and measurable results to ensure your brand resonates with today's generation."
-        ],
-        "image": "https://i.imgur.com/grWQUr3.jpeg",
-        "imageAlt": "Creative natural workspace"
-      },
-      {
-        "id": "connect",
-        "title": "Why Choose Us?",
-        "paragraphs": [
-          "We are a proudly 100% Black-owned business and a B-BBEE Level 1 Contributor. With over 5 years of experience, we bring a proven track record of helping clients launch successful brands, increase sales, and grow their digital presence.",
-          "Our dedicated team of professionals, supported by vibrant PR interns from Nelson Mandela University, thrives on innovation and collaboration to deliver results that exceed expectations."
-        ],
-        "image": "https://i.imgur.com/tlvdsXF.jpeg",
-        "imageAlt": "Connecting with nature"
-      },
-      {
-        "id": "grow",
-        "title": "Grow With Us",
-        "paragraphs": [
-          "Growth is a natural progression of focused effort and strategic partnership. We provide the tools, insights, and support necessary to scale your business sustainably.",
-          "Our comprehensive services are designed to give you a competitive advantage, whether through cutting-edge digital marketing or impactful branded merchandise."
-        ],
-        "buttonText": "View All Services",
-        "buttonLink": "solutions.html",
-        "image": "https://i.imgur.com/iMZClrK.jpeg",
-        "imageAlt": "Growth and potential"
-      },
-      {
-        "id": "impact",
-        "title": "Impact",
-        "paragraphs": [
-          "Ultimately, our goal is to help you make a lasting impact. Whether through empowering youth, supporting community initiatives via the Start Small Foundation, or leaving a positive mark on your industry, we measure our success by the positive changes we help you achieve."
-        ],
-        "buttonText": "Learn About Our Foundation",
-        "buttonLink": "impact.html",
-        "image": "https://i.imgur.com/nbi9UW3.jpeg",
-        "imageAlt": "Making a lasting impact"
-      }
-    ]
-  },
-  "site:about": {
-    "header": {
-      "title": "About Abundant Solutions"
-    },
-    "story": {
-      "title": "Our Story",
-      "content": "Established in 2021, Abundant Solutions was founded by Yolokazi Matika with a strong drive for community development and entrepreneurship. Over time, our company has evolved into a dedicated provider of comprehensive strategies aimed at empowering businesses, organizations, and entrepreneurs to achieve their highest potential."
-    },
-    "founder": {
-      "title": "Meet Yolokazi Matika",
-      "image": "https://i.imgur.com/RsxLPiV.jpeg",
-      "imageAlt": "Yolokazi Matika, Founder of Abundant Solutions",
-      "paragraphs": [
-        "Hello! I am Yolokazi Matika, the founder and driving force behind Abundant Solutions. I hold a Masters in Marketing (Research) and am deeply passionate about community development, entrepreneurship, and driving positive social change.",
-        "Through our work, I aim to provide businesses and organizations with the innovative strategies they need to thrive, while ensuring that community empowerment, mentorship, and training remain at the heart of everything we do."
-      ]
-    },
-    "moreThanAgency": {
-      "title": "More Than an Agency",
-      "paragraphs": [
-        "We see ourselves not just as a marketing agency, but as <strong>partners in progress</strong>.",
-        "Abundant Solutions is a full-service marketing, branding, and enterprise-development company serving businesses, organizations, and entrepreneurs. Our holistic approach ensures that every aspect of your brand is aligned with your overarching goals for sustained success."
-      ]
-    },
-    "standFor": {
-      "mission": {
-        "title": "Our Mission",
-        "items": [
-          "To deliver high-quality, affordable, and innovative services tailored to the unique needs of our clients.",
-          "To strengthen our clients’ presence and influence through exceptional, relevant, and impactful service delivery."
-        ]
-      },
-      "vision": {
-        "title": "Our Vision",
-        "content": "Our vision is to create impact, inspire innovation, and drive prosperity."
-      }
-    },
-    "coreValues": {
-      "title": "Our Core Values",
-      "items": [
-        "<strong>Customer Satisfaction:</strong> Putting our clients' needs at the forefront of everything we do.",
-        "<strong>Teamwork:</strong> Collaborating effectively to achieve common goals.",
-        "<strong>Professionalism:</strong> Maintaining high standards of integrity and expertise.",
-        "<strong>Ubuntu:</strong> Embracing a culture of shared humanity and compassion.",
-        "<strong>Innovation:</strong> Continuously seeking new and better ways to solve problems.",
-        "<strong>Transparency:</strong> Fostering trust through open and honest communication."
-      ]
-    },
-    "whyUs": {
-      "title": "Why Abundant Solutions?",
-      "items": [
-        "<strong>Personalised/client-focused solutions</strong>",
-        "<strong>Diverse services</strong>",
-        "<strong>Quality and reliability</strong>",
-        "<strong>Measurable results</strong>",
-        "<strong>Technology and innovation</strong>",
-        "<strong>Social responsibility</strong>"
-      ]
-    },
-    "partnerships": {
-      "title": "Our Partnerships",
-      "content": "We are deeply committed to making a difference through our community and strategic partnerships, which include the <strong>Start Small Foundation</strong>, <strong>Uthini Na Mtshana</strong>, and our internship relationship with <strong>Nelson Mandela University</strong>."
-    },
-    "cta": {
-      "title": "Ready to Grow?",
-      "subtitle": "Let's work together to drive your business forward.",
-      "buttonText": "Let's Work Together",
-      "buttonLink": "contact.html"
-    }
-  },
-  "site:solutions": {
-    "header": {
-      "title": "Our Solutions",
-      "subtitle": "Comprehensive strategies designed to cultivate growth and success."
-    },
-    "services": [
-      {
-        "title": "Marketing & Branding",
-        "description": "Your brand is your story. We help you tell it authentically and connect with your audience effectively through tailored marketing and clear communication strategies.",
-        "items": [
-          "Marketing Consultation",
-          "Marketing Strategy & Campaigns",
-          "Digital Marketing",
-          "Branding & Brand Identity",
-          "Graphic Design",
-          "Social Media Management"
-        ]
-      },
-      {
-        "title": "Public Relations & Events",
-        "description": "Build trust and foster meaningful relationships with your target audience. We help you manage your reputation and create memorable experiences.",
-        "items": [
-          "Public Relations Strategy",
-          "Strategic Communications",
-          "Media Relations",
-          "Event Planning & Management",
-          "Community & Promotional Events"
-        ]
-      },
-      {
-        "title": "Enterprise Development",
-        "description": "We provide actionable strategies and planning to help your business start, develop, and scale sustainably.",
-        "items": [
-          "Enterprise Development Solutions",
-          "Business Start-Up Support",
-          "Business Planning",
-          "Strategic Planning",
-          "Business Growth Strategies"
-        ]
-      },
-      {
-        "title": "Career Support",
-        "description": "We support individuals in advancing their professional journeys through mentorship, guidance, and application assistance.",
-        "items": [
-          "CV Development",
-          "Job Application Support",
-          "Career Guidance & Mentorship",
-          "Professional Development"
-        ]
-      },
-      {
-        "title": "Branded Merchandise & Production",
-        "description": "Enhance your brand visibility with high-quality, impactful physical products. We manage the production and execution of custom branded materials.",
-        "items": [
-          "Corporate Branding & Promotional Materials",
-          "T-Shirt, Mug, and Cap Printing",
-          "Laser Engraving & Corporate Gifting",
-          "Vinyl Printing, Stickers & Labels",
-          "Pull-Up Banners, Flags & Tents"
-        ]
-      }
-    ],
-    "process": {
-      "title": "Our Process",
-      "steps": [
-        {
-          "number": "01",
-          "title": "Consultation",
-          "description": "Understand the client's needs and objectives."
+    "site:home": {
+        "hero": {
+            "title": "Grow With Abundant Solutions",
+            "subtitle": "We are a vibrant marketing, branding, and enterprise development company based in Gqeberha, South Africa. We help businesses, organizations, and entrepreneurs grow through innovative and impactful solutions.",
+            "buttonText": "Book a Consultation",
+            "buttonLink": "contact.html"
         },
-        {
-          "number": "02",
-          "title": "Tailored Planning",
-          "description": "Develop a solution based on the client's requirements."
+        "sections": [
+            {
+                "id": "create",
+                "title": "Your Partner in Progress",
+                "paragraphs": [
+                    "We provide high-quality, affordable, and innovative services tailored to meet each client's unique goals. Whether you need to enhance brand visibility, foster customer engagement, or drive sustainable growth, we are here to help.",
+                    "We believe every brand has a powerful story worth telling. With 5 years of experience, we operate as a partner in progress, combining creativity, innovation, and measurable results to ensure your brand resonates with today's generation."
+                ],
+                "image": "https://i.imgur.com/grWQUr3.jpeg",
+                "imageAlt": "Creative natural workspace"
+            },
+            {
+                "id": "connect",
+                "title": "Why Choose Us?",
+                "paragraphs": [
+                    "We are a proudly 100% Black-owned business and a B-BBEE Level 1 Contributor. With over 5 years of experience, we bring a proven track record of helping clients launch successful brands, increase sales, and grow their digital presence.",
+                    "Our dedicated team of professionals, supported by vibrant PR interns from Nelson Mandela University, thrives on innovation and collaboration to deliver results that exceed expectations."
+                ],
+                "image": "https://i.imgur.com/tlvdsXF.jpeg",
+                "imageAlt": "Connecting with nature"
+            },
+            {
+                "id": "grow",
+                "title": "Grow With Us",
+                "paragraphs": [
+                    "Growth is a natural progression of focused effort and strategic partnership. We provide the tools, insights, and support necessary to scale your business sustainably.",
+                    "Our comprehensive services are designed to give you a competitive advantage, whether through cutting-edge digital marketing or impactful branded merchandise."
+                ],
+                "buttonText": "View All Services",
+                "buttonLink": "solutions.html",
+                "image": "https://i.imgur.com/iMZClrK.jpeg",
+                "imageAlt": "Growth and potential"
+            },
+            {
+                "id": "impact",
+                "title": "Impact",
+                "paragraphs": [
+                    "Ultimately, our goal is to help you make a lasting impact. Whether through empowering youth, supporting community initiatives via the Start Small Foundation, or leaving a positive mark on your industry, we measure our success by the positive changes we help you achieve."
+                ],
+                "buttonText": "Learn About Our Foundation",
+                "buttonLink": "impact.html",
+                "image": "https://i.imgur.com/nbi9UW3.jpeg",
+                "imageAlt": "Making a lasting impact"
+            }
+        ]
+    },
+    "site:about": {
+        "header": {
+            "title": "About Abundant Solutions"
         },
-        {
-          "number": "03",
-          "title": "Production & Execution",
-          "description": "Create and deliver the agreed service or product."
+        "story": {
+            "title": "Our Story",
+            "content": "Established in 2021, Abundant Solutions was founded by Yolokazi Matika with a strong drive for community development and entrepreneurship. Over time, our company has evolved into a dedicated provider of comprehensive strategies aimed at empowering businesses, organizations, and entrepreneurs to achieve their highest potential."
         },
-        {
-          "number": "04",
-          "title": "Quality Review",
-          "description": "Check the work for accuracy, consistency and alignment with specifications."
+        "founder": {
+            "title": "Meet Yolokazi Matika",
+            "image": "https://i.imgur.com/RsxLPiV.jpeg",
+            "imageAlt": "Yolokazi Matika, Founder of Abundant Solutions",
+            "paragraphs": [
+                "Hello! I am Yolokazi Matika, the founder and driving force behind Abundant Solutions. I hold a Masters in Marketing (Research) and am deeply passionate about community development, entrepreneurship, and driving positive social change.",
+                "Through our work, I aim to provide businesses and organizations with the innovative strategies they need to thrive, while ensuring that community empowerment, mentorship, and training remain at the heart of everything we do."
+            ]
         },
-        {
-          "number": "05",
-          "title": "Feedback & Improvement",
-          "description": "Collect client feedback and make improvements where necessary."
+        "moreThanAgency": {
+            "title": "More Than an Agency",
+            "paragraphs": [
+                "We see ourselves not just as a marketing agency, but as <strong>partners in progress</strong>.",
+                "Abundant Solutions is a full-service marketing, branding, and enterprise-development company serving businesses, organizations, and entrepreneurs. Our holistic approach ensures that every aspect of your brand is aligned with your overarching goals for sustained success."
+            ]
+        },
+        "standFor": {
+            "mission": {
+                "title": "Our Mission",
+                "items": [
+                    "To deliver high-quality, affordable, and innovative services tailored to the unique needs of our clients.",
+                    "To strengthen our clients\u2019 presence and influence through exceptional, relevant, and impactful service delivery."
+                ]
+            },
+            "vision": {
+                "title": "Our Vision",
+                "content": "Our vision is to create impact, inspire innovation, and drive prosperity."
+            }
+        },
+        "coreValues": {
+            "title": "Our Core Values",
+            "items": [
+                "<strong>Customer Satisfaction:</strong> Putting our clients' needs at the forefront of everything we do.",
+                "<strong>Teamwork:</strong> Collaborating effectively to achieve common goals.",
+                "<strong>Professionalism:</strong> Maintaining high standards of integrity and expertise.",
+                "<strong>Ubuntu:</strong> Embracing a culture of shared humanity and compassion.",
+                "<strong>Innovation:</strong> Continuously seeking new and better ways to solve problems.",
+                "<strong>Transparency:</strong> Fostering trust through open and honest communication."
+            ]
+        },
+        "whyUs": {
+            "title": "Why Abundant Solutions?",
+            "items": [
+                "<strong>Personalised/client-focused solutions</strong>",
+                "<strong>Diverse services</strong>",
+                "<strong>Quality and reliability</strong>",
+                "<strong>Measurable results</strong>",
+                "<strong>Technology and innovation</strong>",
+                "<strong>Social responsibility</strong>"
+            ]
+        },
+        "partnerships": {
+            "title": "Our Partnerships",
+            "content": "We are deeply committed to making a difference through our community and strategic partnerships, which include the <strong>Start Small Foundation</strong>, <strong>Uthini Na Mtshana</strong>, and our internship relationship with <strong>Nelson Mandela University</strong>."
+        },
+        "cta": {
+            "title": "Ready to Grow?",
+            "subtitle": "Let's work together to drive your business forward.",
+            "buttonText": "Let's Work Together",
+            "buttonLink": "contact.html"
         }
-      ]
-    }
-  },
-  "site:impact": {
-    "header": {
-      "title": "Making a Difference Beyond Business",
-      "subtitle": "At Abundant Solutions, we believe growth should create opportunities, strengthen communities, and leave a positive impact."
     },
-    "foundation": {
-      "title": "The Start Small Foundation",
-      "paragraphs": [
-        "At Abundant Solutions, we believe that significant change often begins with small, intentional steps. That is why we proudly support and operate the <strong>Start Small Foundation</strong>.",
-        "The foundation is dedicated to youth empowerment and community development. We provide resources, mentorship, and opportunities to young people who have the drive but may lack the access needed to realize their potential.",
-        "Through various grassroots initiatives, workshops, and partnerships, the Start Small Foundation aims to cultivate the next generation of leaders, thinkers, and creators."
-      ],
-      "image": "https://i.imgur.com/nbi9UW3.jpeg",
-      "imageAlt": "Start Small Foundation Community Impact",
-      "buttonText": "Get Involved",
-      "buttonLink": "contact.html"
+    "site:solutions": {
+        "header": {
+            "title": "Our Solutions",
+            "subtitle": "Comprehensive strategies designed to cultivate growth and success."
+        },
+        "services": [
+            {
+                "title": "Marketing & Branding",
+                "description": "Your brand is your story. We help you tell it authentically and connect with your audience effectively through tailored marketing and clear communication strategies.",
+                "items": [
+                    "Marketing Consultation",
+                    "Marketing Strategy & Campaigns",
+                    "Digital Marketing",
+                    "Branding & Brand Identity",
+                    "Graphic Design",
+                    "Social Media Management"
+                ]
+            },
+            {
+                "title": "Public Relations & Events",
+                "description": "Build trust and foster meaningful relationships with your target audience. We help you manage your reputation and create memorable experiences.",
+                "items": [
+                    "Public Relations Strategy",
+                    "Strategic Communications",
+                    "Media Relations",
+                    "Event Planning & Management",
+                    "Community & Promotional Events"
+                ]
+            },
+            {
+                "title": "Enterprise Development",
+                "description": "We provide actionable strategies and planning to help your business start, develop, and scale sustainably.",
+                "items": [
+                    "Enterprise Development Solutions",
+                    "Business Start-Up Support",
+                    "Business Planning",
+                    "Strategic Planning",
+                    "Business Growth Strategies"
+                ]
+            },
+            {
+                "title": "Career Support",
+                "description": "We support individuals in advancing their professional journeys through mentorship, guidance, and application assistance.",
+                "items": [
+                    "CV Development",
+                    "Job Application Support",
+                    "Career Guidance & Mentorship",
+                    "Professional Development"
+                ]
+            },
+            {
+                "title": "Branded Merchandise & Production",
+                "description": "Enhance your brand visibility with high-quality, impactful physical products. We manage the production and execution of custom branded materials.",
+                "items": [
+                    "Corporate Branding & Promotional Materials",
+                    "T-Shirt, Mug, and Cap Printing",
+                    "Laser Engraving & Corporate Gifting",
+                    "Vinyl Printing, Stickers & Labels",
+                    "Pull-Up Banners, Flags & Tents"
+                ]
+            }
+        ],
+        "process": {
+            "title": "Our Process",
+            "steps": [
+                {
+                    "number": "01",
+                    "title": "Consultation",
+                    "description": "Understand the client's needs and objectives."
+                },
+                {
+                    "number": "02",
+                    "title": "Tailored Planning",
+                    "description": "Develop a solution based on the client's requirements."
+                },
+                {
+                    "number": "03",
+                    "title": "Production & Execution",
+                    "description": "Create and deliver the agreed service or product."
+                },
+                {
+                    "number": "04",
+                    "title": "Quality Review",
+                    "description": "Check the work for accuracy, consistency and alignment with specifications."
+                },
+                {
+                    "number": "05",
+                    "title": "Feedback & Improvement",
+                    "description": "Collect client feedback and make improvements where necessary."
+                }
+            ]
+        }
     },
-    "stories": [
-      {
-        "id": "community-action",
-        "type": "flow",
-        "title": "01 — Community Action",
-        "subtitle": "Mandela Day 2026 — Wells Estate",
-        "date": "16 July 2026",
-        "content": [
-          "As part of Mandela Day, Abundant Solutions joined community organisations and developers in Wells Estate for 67 minutes of service, including home visits and a street soup kitchen."
+    "site:impact": {
+        "header": {
+            "title": "Making a Difference Beyond Business",
+            "subtitle": "At Abundant Solutions, we believe growth should create opportunities, strengthen communities, and leave a positive impact."
+        },
+        "foundation": {
+            "title": "The Start Small Foundation",
+            "paragraphs": [
+                "At Abundant Solutions, we believe that significant change often begins with small, intentional steps. That is why we proudly support and operate the <strong>Start Small Foundation</strong>.",
+                "The foundation is dedicated to youth empowerment and community development. We provide resources, mentorship, and opportunities to young people who have the drive but may lack the access needed to realize their potential.",
+                "Through various grassroots initiatives, workshops, and partnerships, the Start Small Foundation aims to cultivate the next generation of leaders, thinkers, and creators."
+            ],
+            "image": "https://i.imgur.com/nbi9UW3.jpeg",
+            "imageAlt": "Start Small Foundation Community Impact",
+            "buttonText": "Get Involved",
+            "buttonLink": "contact.html"
+        },
+        "stories": [
+            {
+                "id": "community-action",
+                "type": "flow",
+                "title": "01 \u2014 Community Action",
+                "subtitle": "Mandela Day 2026 \u2014 Wells Estate",
+                "date": "16 July 2026",
+                "content": [
+                    "As part of Mandela Day, Abundant Solutions joined community organisations and developers in Wells Estate for 67 minutes of service, including home visits and a street soup kitchen."
+                ],
+                "quote": "\u201cIt is in your hands to make a better world for all who live in it.\u201d<br>\u2014 Nelson Mandela",
+                "images": [
+                    "https://i.imgur.com/M3AgNw5.jpeg",
+                    "https://i.imgur.com/Tvjv0I4.jpeg",
+                    "https://i.imgur.com/TMxOcaM.jpeg",
+                    "https://i.imgur.com/P8upl2v.jpeg",
+                    "https://i.imgur.com/qzbFp84.jpeg",
+                    "https://i.imgur.com/Yqm9LJS.jpeg"
+                ]
+            },
+            {
+                "id": "supporting-youth",
+                "type": "unboxed",
+                "title": "02 \u2014 Supporting Young People",
+                "subtitle": "Helping a Future Fine Artist Find His Path",
+                "content": [
+                    "At the beginning of 2025, a young aspiring artist approached Abundant Solutions for guidance on his university application. After reviewing his goals and artwork, we encouraged him to strengthen his portfolio and prepare for the Fine Art selection process.",
+                    "He was later accepted into Nelson Mandela University's Fine Art programme and continues to pursue his passion.",
+                    "Stories like this reflect our belief that the right guidance and encouragement can help young people recognise and pursue their potential."
+                ],
+                "image": "https://i.imgur.com/pXanwvW.jpeg",
+                "imageAlt": "Fine Artist Support"
+            },
+            {
+                "id": "giving-back",
+                "type": "flow",
+                "title": "03 \u2014 Giving Back Through Partnership",
+                "subtitle": "Mandela Month 2026",
+                "date": "17 July 2026",
+                "content": [
+                    "During Mandela Month, Abundant Solutions worked with community partners to support people and families in need.",
+                    "Together with Victory Bible Church \u2013 Gqeberha Assembly, clothing donations were collected and delivered to Qumbu.",
+                    "We also received school-shoe donations from Ubunye Community Developers, which will support learners through our Community Mentorship Initiative in Qumbu.",
+                    "As part of Mandela Month, Abundant Solutions also contributed a blanket to the Nelson Mandela University Blanket Drive, supporting learners at the Gelvandale Hostel of Hope.",
+                    "<span style=\"font-weight: bold; color: var(--primary-color);\">Every day can be a Mandela Day.</span>"
+                ],
+                "images": [
+                    "https://i.imgur.com/rdtgbMG.jpeg",
+                    "https://i.imgur.com/5ahUzZE.jpeg",
+                    "https://i.imgur.com/7UkoJpg.jpeg",
+                    "https://i.imgur.com/DbOwcTp.jpeg"
+                ]
+            },
+            {
+                "id": "community-orgs",
+                "type": "flow",
+                "title": "04 \u2014 Supporting Community Organisations",
+                "subtitle": "Growing With RiseUp Kiddies",
+                "date": "A partnership since 2020",
+                "content": [
+                    "Abundant Solutions has supported RiseUp Kiddies with branding, promotional and communication materials throughout their community work.",
+                    "Our support has included:",
+                    "<strong>Posters \u00b7 Flyers \u00b7 Banners \u00b7 Certificates \u00b7 Programmes \u00b7 Branded Stationery \u00b7 Educational Materials \u00b7 Social Media Graphics \u00b7 Event Branding \u00b7 Printing & Design</strong>",
+                    "We're proud to have contributed to their work in the community and look forward to continuing the partnership."
+                ],
+                "images": [
+                    "https://i.imgur.com/Q3l20qZ.jpeg",
+                    "https://i.imgur.com/XMzf6Ji.jpeg"
+                ]
+            }
         ],
-        "quote": "“It is in your hands to make a better world for all who live in it.”<br>— Nelson Mandela",
-        "images": [
-          "https://i.imgur.com/M3AgNw5.jpeg",
-          "https://i.imgur.com/Tvjv0I4.jpeg",
-          "https://i.imgur.com/TMxOcaM.jpeg",
-          "https://i.imgur.com/P8upl2v.jpeg",
-          "https://i.imgur.com/qzbFp84.jpeg",
-          "https://i.imgur.com/Yqm9LJS.jpeg"
-        ]
-      },
-      {
-        "id": "supporting-youth",
-        "type": "unboxed",
-        "title": "02 — Supporting Young People",
-        "subtitle": "Helping a Future Fine Artist Find His Path",
-        "content": [
-          "At the beginning of 2025, a young aspiring artist approached Abundant Solutions for guidance on his university application. After reviewing his goals and artwork, we encouraged him to strengthen his portfolio and prepare for the Fine Art selection process.",
-          "He was later accepted into Nelson Mandela University's Fine Art programme and continues to pursue his passion.",
-          "Stories like this reflect our belief that the right guidance and encouragement can help young people recognise and pursue their potential."
-        ],
-        "image": "https://i.imgur.com/pXanwvW.jpeg",
-        "imageAlt": "Fine Artist Support"
-      },
-      {
-        "id": "giving-back",
-        "type": "flow",
-        "title": "03 — Giving Back Through Partnership",
-        "subtitle": "Mandela Month 2026",
-        "date": "17 July 2026",
-        "content": [
-          "During Mandela Month, Abundant Solutions worked with community partners to support people and families in need.",
-          "Together with Victory Bible Church – Gqeberha Assembly, clothing donations were collected and delivered to Qumbu.",
-          "We also received school-shoe donations from Ubunye Community Developers, which will support learners through our Community Mentorship Initiative in Qumbu.",
-          "As part of Mandela Month, Abundant Solutions also contributed a blanket to the Nelson Mandela University Blanket Drive, supporting learners at the Gelvandale Hostel of Hope.",
-          "<span style=\"font-weight: bold; color: var(--primary-color);\">Every day can be a Mandela Day.</span>"
-        ],
-        "images": [
-          "https://i.imgur.com/rdtgbMG.jpeg",
-          "https://i.imgur.com/5ahUzZE.jpeg",
-          "https://i.imgur.com/7UkoJpg.jpeg",
-          "https://i.imgur.com/DbOwcTp.jpeg"
-        ]
-      },
-      {
-        "id": "community-orgs",
-        "type": "flow",
-        "title": "04 — Supporting Community Organisations",
-        "subtitle": "Growing With RiseUp Kiddies",
-        "date": "A partnership since 2020",
-        "content": [
-          "Abundant Solutions has supported RiseUp Kiddies with branding, promotional and communication materials throughout their community work.",
-          "Our support has included:",
-          "<strong>Posters · Flyers · Banners · Certificates · Programmes · Branded Stationery · Educational Materials · Social Media Graphics · Event Branding · Printing & Design</strong>",
-          "We're proud to have contributed to their work in the community and look forward to continuing the partnership."
-        ],
-        "images": [
-          "https://i.imgur.com/Q3l20qZ.jpeg",
-          "https://i.imgur.com/XMzf6Ji.jpeg"
-        ]
-      }
-    ],
-    "commitment": {
-      "title": "Our Commitment",
-      "content": "Our impact extends beyond individual projects. Through community partnerships, mentorship, skills development and support for organisations making a difference, we continue to use our skills and resources to contribute to stronger communities.",
-      "tagline": "Create. Connect. Grow. Impact.",
-      "buttonText": "Let's Make an Impact Together →",
-      "buttonLink": "contact.html"
-    }
-  },
-  "site:portfolio": {
-    "header": {
-      "title": "Our Portfolio",
-      "subtitle": "A showcase of our collaborations, creations, and the growth we have achieved with our partners."
-    }
-  },
-  "site:contact": {
-    "header": {
-      "title": "Let's Connect",
-      "subtitle": "Ready to start your journey of growth? Reach out to us today."
+        "commitment": {
+            "title": "Our Commitment",
+            "content": "Our impact extends beyond individual projects. Through community partnerships, mentorship, skills development and support for organisations making a difference, we continue to use our skills and resources to contribute to stronger communities.",
+            "tagline": "Create. Connect. Grow. Impact.",
+            "buttonText": "Let's Make an Impact Together \u2192",
+            "buttonLink": "contact.html"
+        }
     },
-    "info": {
-      "email": "info@abundantsolutions.co.za",
-      "phone": "+27 63 484 7702",
-      "officeHours": "Monday - Friday: 9:00 AM - 5:00 PM"
+    "site:portfolio": {
+        "header": {
+            "title": "Our Portfolio",
+            "subtitle": "A showcase of our collaborations, creations, and the growth we have achieved with our partners."
+        }
+    },
+    "site:contact": {
+        "header": {
+            "title": "Let's Connect",
+            "subtitle": "Ready to start your journey of growth? Reach out to us today."
+        },
+        "info": {
+            "email": "info@abundantsolutions.co.za",
+            "phone": "+27 63 484 7702",
+            "officeHours": "Monday - Friday: 9:00 AM - 5:00 PM"
+        }
+    },
+    "admin:users": {
+        "users": [
+            {
+                "id": "admin-1",
+                "username": "Yolokazi",
+                "passwordHash": "17a9bb8b5878ee6a1aa9ab5821aeea849f57de8c239c30a12183edb1ab52500f",
+                "role": "Administrator",
+                "permissions": {
+                    "fullAccess": true
+                }
+            }
+        ]
+    },
+    "site:drafts": {
+        "items": []
+    },
+    "site:trash": {
+        "items": []
+    },
+    "site:products": {
+        "header": {
+            "title": "Products"
+        }
+    },
+    "site:news": {
+        "header": {
+            "title": "News"
+        }
+    },
+    "site:team": {
+        "header": {
+            "title": "Team"
+        }
+    },
+    "site:clients": {
+        "header": {
+            "title": "Clients"
+        }
+    },
+    "site:gallery": {
+        "header": {
+            "title": "Gallery"
+        }
+    },
+    "site:testimonials": {
+        "header": {
+            "title": "Testimonials"
+        }
     }
-  }
 }
