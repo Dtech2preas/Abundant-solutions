@@ -3,74 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clients & Partners - Abundant Solutions</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <title>Clients & Partners | Abundant Solutions</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <img src="https://i.ibb.co/6803pZz/AS-LOGO-1.png" alt="Abundant Solutions Logo">
-        </div>
-        <nav>
-            <button class="menu-toggle" aria-label="Toggle menu">☰</button>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="clients.html" class="active">Clients</a></li>
-                <li><a href="contact.html">Contact</a></li>
-            </ul>
+    <header class="main-header">
+        <nav class="container nav-container">
+            <a href="index.html" class="logo">Abundant Solutions</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="clients.html" class="active">Clients</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <button class="mobile-menu-btn" aria-label="Toggle menu">☰</button>
         </nav>
     </header>
 
     <main>
-        <section class="page-header text-center padding-y">
-            <h1 id="clients-header-title" class="fade-in">Our Clients & Partners</h1>
+        <section class="page-header">
+            <div class="container">
+                <h1 id="clients-header-title">Clients & Partners</h1>
+                <p class="subtitle" id="clients-header-subtitle">Loading...</p>
+            </div>
         </section>
 
-        <section class="clients-section container padding-y">
-            <div id="clients-list" class="grid-layout fade-in" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem;">
+        <section class="clients-section section-padding">
+            <div class="container">
+                <div class="grid" id="clients-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+                    <!-- Clients will be injected here -->
+                </div>
             </div>
         </section>
     </main>
 
-    <footer>
-        <div class="footer-content">
-            <p>&copy; 2026 Abundant Solutions. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <script src="js/main.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             try {
                 const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-                    ? '/api'
+                    ? 'http://localhost:8787/api'
                     : 'https://winter-cloud-04a2.dtech2services.workers.dev/api';
 
                 const res = await fetch(`${API_URL}/clients`);
                 if (res.ok) {
                     const { data } = await res.json();
                     document.getElementById('clients-header-title').textContent = data.header.title;
+                    document.getElementById('clients-header-subtitle').textContent = data.header.subtitle;
 
-                    const list = document.getElementById('clients-list');
-                    if (data.items && data.items.length > 0) {
-                        data.items.forEach(client => {
-                            const div = document.createElement('div');
-                            div.className = 'fade-in';
-                            div.innerHTML = `
-                                <a href="${client.website}" target="_blank" title="${client.name}">
-                                    <img src="${client.logo}" alt="${client.name}" style="max-width:200px; max-height:100px; filter: grayscale(100%); transition: filter 0.3s;" onmouseover="this.style.filter='grayscale(0%)'" onmouseout="this.style.filter='grayscale(100%)'">
-                                </a>
-                            `;
-                            list.appendChild(div);
-                        });
-                    } else {
-                        list.innerHTML = '<p>No clients listed yet.</p>';
-                    }
+                    const grid = document.getElementById('clients-grid');
+                    grid.innerHTML = data.partners.map(partner => `
+                        <div class="card client-card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 2rem;">
+                            <img src="${partner.logo}" alt="${partner.name}" style="max-width: 100%; max-height: 150px; object-fit: contain;">
+                            <h4 style="margin-top: 1rem; text-align: center;">${partner.name}</h4>
+                        </div>
+                    `).join('');
                 }
-            } catch (error) {
-                console.error('Error fetching clients:', error);
-                document.getElementById('clients-list').innerHTML = '<p>Failed to load clients.</p>';
+            } catch (e) {
+                console.error("Failed to load clients", e);
             }
         });
     </script>

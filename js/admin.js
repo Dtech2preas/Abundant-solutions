@@ -6,6 +6,7 @@ let session = null;
 let currentSection = null;
 let currentData = null;
 
+// Sections Definition
 const SECTIONS = [
     { id: 'home', label: 'Home Page' },
     { id: 'about', label: 'About Us' },
@@ -26,6 +27,7 @@ const SECTIONS = [
 
 document.addEventListener('DOMContentLoaded', () => {
     checkSession();
+
     document.getElementById('login-form').addEventListener('submit', handleLogin);
     document.getElementById('logout-btn').addEventListener('click', handleLogout);
 });
@@ -40,6 +42,19 @@ function showToast(msg, type='success') {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 300);
     }, 3000);
+}
+
+async function fetchWithAuth(url, options = {}) {
+    if (!options.headers) options.headers = {};
+    if (session && session.token) {
+        options.headers['Authorization'] = `Bearer ${session.token}`;
+    }
+    const res = await fetch(url, options);
+    if (res.status === 401) {
+        handleLogout();
+        throw new Error('Session expired');
+    }
+    return res;
 }
 
 function checkSession() {
@@ -67,148 +82,142 @@ async function handleLogin(e) {
         });
         const data = await res.json();
         if (data.success) {
-            localStorage.setItem('admin_session', JSON.stringify(data.user));
-            localStorage.setItem('admin_token', data.token);
-            session = data.user;
+            session = { token: data.token, user: data.user };
+            localStorage.setItem('admin_session', JSON.stringify(session));
             showDashboard();
         } else {
             errEl.textContent = data.error || 'Login failed';
         }
-    } catch (error) {
-        errEl.textContent = 'Network error';
+    } catch (err) {
+        errEl.textContent = 'Server error. Try again later.';
     }
 }
 
 function handleLogout() {
-    const token = localStorage.getItem('admin_token');
-    if (token) {
-        fetch(`${API_URL}/logout`, {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}` }
-        }).catch(e => console.error(e));
+    if (session) {
+        fetchWithAuth(`${API_URL}/logout`, { method: 'POST' }).catch(() => {});
     }
     localStorage.removeItem('admin_session');
-    localStorage.removeItem('admin_token');
     session = null;
     showLogin();
 }
 
 function showLogin() {
-    document.getElementById('dashboard-screen').classList.add('hidden');
     document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('dashboard-screen').classList.add('hidden');
 }
 
 function showDashboard() {
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('dashboard-screen').classList.remove('hidden');
-
-    document.getElementById('user-info').textContent = `Logged in as ${session.username} (${session.role})`;
+    document.getElementById('current-user').textContent = session.user.username;
 
     renderSidebar();
+}
 
-    // Load first non-admin section by default
-    const defaultSec = SECTIONS.find(s => !s.adminOnly);
-    if (defaultSec) loadSection(defaultSec.id, defaultSec.label);
+function hasAccess(sectionId) {
+    if (session.user.permissions?.fullAccess) return true;
+    const perms = session.user.permissions?.[sectionId];
+    return perms && (perms.view || perms.edit || perms.add);
 }
 
 function renderSidebar() {
-    const nav = document.getElementById('sidebar-nav');
+    const nav = document.getElementById('admin-nav');
     nav.innerHTML = '';
 
     SECTIONS.forEach(sec => {
-        if (sec.adminOnly && (!session.permissions || !session.permissions.fullAccess)) {
-            return; // Skip admin-only sections for non-admins
-        }
+        if (sec.adminOnly && !session.user.permissions?.fullAccess) return;
+        if (!sec.adminOnly && !hasAccess(sec.id)) return;
 
         const a = document.createElement('a');
-        a.className = 'nav-item';
+        a.className = 'admin-nav-item';
         a.textContent = sec.label;
-        a.dataset.id = sec.id;
-        a.onclick = (e) => {
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            a.classList.add('active');
-            loadSection(sec.id, sec.label);
-        };
+        a.onclick = () => loadSection(sec.id, sec.label);
         nav.appendChild(a);
     });
-}
 
-async function fetchWithAuth(url, options = {}) {
-    const token = localStorage.getItem('admin_token');
-    const headers = {
-        ...options.headers,
-        'Authorization': `Bearer ${token}`
-    };
-    return fetch(url, { ...options, headers });
+    // Load first available
+    const first = nav.querySelector('.admin-nav-item');
+    if (first) first.click();
 }
 
 async function loadSection(id, label) {
     currentSection = id;
-    document.getElementById('content-title').textContent = label;
-    const container = document.getElementById('admin-content-area');
-    container.innerHTML = '<p>Loading...</p>';
+    document.getElementById('current-section-title').textContent = label;
+
+    // Update active class
+    document.querySelectorAll('.admin-nav-item').forEach(el => el.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const area = document.getElementById('admin-content-area');
+    area.innerHTML = '<p>Loading...</p>';
+    document.getElementById('header-actions').innerHTML = '';
 
     try {
         if (id === 'users') {
-            await renderUserManager(container);
+            await renderUsersManager(area);
         } else if (id === 'drafts') {
-            await renderDraftsManager(container);
+            await renderDraftsManager(area);
         } else if (id === 'trash') {
-            await renderTrashManager(container);
+            await renderTrashManager(area);
         } else {
-            // Standard Content
-            const res = await fetchWithAuth(`${API_URL}/admin/content?section=${id}`);
-            const data = await res.json();
-
-            if (data.success) {
-                currentData = data.data;
-                renderContentEditor(id, container);
-            } else {
-                container.innerHTML = `<p class="error-message">Error loading section: ${data.error}</p>`;
-            }
+            await renderContentEditor(id, area);
         }
     } catch (e) {
-        container.innerHTML = `<p class="error-message">Failed to load content.</p>`;
-        console.error(e);
+        area.innerHTML = `<p class="error-text">Failed to load section: ${e.message}</p>`;
     }
 }
 
-const friendlyLabels = {
-    "title": "Title / Heading",
-    "description": "Description",
-    "whatsappNumber": "WhatsApp Number for Inquiries",
-    "buttonText": "Button Text",
-    "name": "Full Name",
-    "role": "Job Role / Position",
-    "content": "Content / Paragraph",
-    "url": "Image URL (Upload to update)",
-    "image": "Image URL (Upload to update)",
-    "subtitle": "Subtitle",
-    "email": "Email Address",
-    "phone": "Phone Number",
-    "address": "Physical Address"
-};
+// --- Dynamic Content Editor ---
+async function renderContentEditor(sectionId, container) {
+    const res = await fetchWithAuth(`${API_URL}/admin/content?section=${sectionId}`);
+    const { data } = await res.json();
+    currentData = data;
 
-function getFriendlyLabel(key) {
-    if (typeof key !== 'string') return key;
-    return friendlyLabels[key] || key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
+    container.innerHTML = '';
+    const form = document.createElement('div');
+    form.className = 'admin-section-form';
+
+    // A very simplistic dynamic form generation based on the JSON structure
+    // For a real non-tech user, we would hardcode specific templates for each page,
+    // but a generic recursive builder is faster for this scope.
+    form.appendChild(buildFormEditor(currentData, []));
+    container.appendChild(form);
+
+    // Header Actions based on permissions
+    const actions = document.getElementById('header-actions');
+    actions.innerHTML = '';
+
+    const perms = session.user.permissions?.fullAccess ? { publish: true, submit: true } : session.user.permissions?.[sectionId] || {};
+
+    if (perms.publish || session.user.permissions?.fullAccess) {
+        const pubBtn = document.createElement('button');
+        pubBtn.className = 'btn btn-primary';
+        pubBtn.textContent = 'Publish Changes';
+        pubBtn.onclick = () => saveContent(sectionId, 'publish');
+        actions.appendChild(pubBtn);
+    } else if (perms.submit || perms.edit) {
+        const subBtn = document.createElement('button');
+        subBtn.className = 'btn btn-secondary';
+        subBtn.textContent = 'Submit for Review';
+        subBtn.onclick = () => saveContent(sectionId, 'draft');
+        actions.appendChild(subBtn);
+    }
 }
 
-// Recursive function to build UI forms from JSON
-function buildFormEditor(data, path = []) {
+function buildFormEditor(data, path) {
     const wrapper = document.createElement('div');
 
     if (typeof data === 'string') {
         const group = document.createElement('div');
         group.className = 'form-group';
 
+        // Check if it looks like an image URL
         const isImage = data.match(/\.(jpeg|jpg|gif|png)$/i) || data.includes('imgur.com') || data.includes('imgbb.com');
-        const pathKey = path.length > 0 ? path[path.length - 1] : 'Value';
-        const labelText = getFriendlyLabel(pathKey);
 
         if (isImage) {
             const label = document.createElement('label');
-            label.textContent = labelText;
+            label.textContent = path[path.length - 1];
             group.appendChild(label);
 
             const imgPreview = document.createElement('img');
@@ -232,7 +241,7 @@ function buildFormEditor(data, path = []) {
             group.appendChild(fileInput);
         } else if (data.length > 100) {
             const label = document.createElement('label');
-            label.textContent = labelText;
+            label.textContent = path[path.length - 1];
             const input = document.createElement('textarea');
             input.value = data;
             input.onchange = (e) => updateDataByPath(path, e.target.value);
@@ -240,7 +249,7 @@ function buildFormEditor(data, path = []) {
             group.appendChild(input);
         } else {
             const label = document.createElement('label');
-            label.textContent = labelText;
+            label.textContent = path[path.length - 1];
             const input = document.createElement('input');
             input.type = 'text';
             input.value = data;
@@ -249,9 +258,14 @@ function buildFormEditor(data, path = []) {
             group.appendChild(input);
         }
         wrapper.appendChild(group);
-
     } else if (Array.isArray(data)) {
-        // Repeatable List
+        const title = document.createElement('h3');
+        title.textContent = path[path.length - 1] || 'Items';
+        title.style.marginTop = '1.5rem';
+        title.style.borderBottom = '1px solid #ccc';
+        wrapper.appendChild(title);
+
+        const listContainer = document.createElement('div');
         data.forEach((item, index) => {
             const itemBox = document.createElement('div');
             itemBox.className = 'repeatable-item';
@@ -259,40 +273,27 @@ function buildFormEditor(data, path = []) {
             const removeBtn = document.createElement('button');
             removeBtn.className = 'remove-item-btn';
             removeBtn.textContent = 'Remove';
-            removeBtn.onclick = async () => {
-                const deletedItem = data[index];
-
-                try {
-                    await fetchWithAuth(`${API_URL}/admin/trash/add`, {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({
-                            section: currentSection,
-                            itemData: deletedItem,
-                            path: [...path, index]
-                        })
-                    });
-                } catch (e) {
-                    console.error("Trash add failed", e);
-                }
-
+            removeBtn.onclick = () => {
                 data.splice(index, 1);
                 renderContentEditor(currentSection, document.getElementById('admin-content-area')); // re-render
             };
             itemBox.appendChild(removeBtn);
 
             itemBox.appendChild(buildFormEditor(item, [...path, index]));
-            wrapper.appendChild(itemBox);
+            listContainer.appendChild(itemBox);
         });
+        wrapper.appendChild(listContainer);
 
         const addBtn = document.createElement('button');
-        addBtn.className = 'btn btn-secondary';
-        addBtn.textContent = '+ Add Item';
+        addBtn.className = 'btn btn-secondary btn-sm';
+        addBtn.textContent = `+ Add ${path[path.length - 1] || 'Item'}`;
         addBtn.style.marginTop = '0.5rem';
         addBtn.onclick = () => {
+            // Very naive template cloning
             let newItem = {};
             if (data.length > 0) {
                 newItem = JSON.parse(JSON.stringify(data[0]));
+                // clear values
                 const clearVals = (obj) => {
                     for (let k in obj) {
                         if (typeof obj[k] === 'string') obj[k] = '';
@@ -302,7 +303,7 @@ function buildFormEditor(data, path = []) {
                 clearVals(newItem);
                 if (newItem.id) newItem.id = `new-${Date.now()}`;
             } else {
-                newItem = "";
+                newItem = ""; // fallback
             }
             data.push(newItem);
             renderContentEditor(currentSection, document.getElementById('admin-content-area'));
@@ -311,6 +312,7 @@ function buildFormEditor(data, path = []) {
 
     } else if (typeof data === 'object' && data !== null) {
         for (const key in data) {
+            // Hide IDs from editor
             if (key !== 'id') {
                 const subEditor = buildFormEditor(data[key], [...path, key]);
                 wrapper.appendChild(subEditor);
@@ -329,253 +331,131 @@ function updateDataByPath(path, value) {
     target[path[path.length - 1]] = value;
 }
 
-function renderContentEditor(id, container) {
-    container.innerHTML = '';
-
-    const formContainer = document.createElement('div');
-    formContainer.className = 'admin-section-form';
-
-    const editor = buildFormEditor(currentData);
-    formContainer.appendChild(editor);
-
-    const actionBar = document.createElement('div');
-    actionBar.className = 'action-bar';
-
-    const saveBtn = document.createElement('button');
-    saveBtn.className = 'btn btn-primary';
-    saveBtn.textContent = 'Save / Publish';
-    saveBtn.onclick = () => saveContent(id, currentData, 'publish');
-
-    const draftBtn = document.createElement('button');
-    draftBtn.className = 'btn btn-secondary';
-    draftBtn.textContent = 'Save as Draft';
-    draftBtn.onclick = () => saveContent(id, currentData, 'draft');
-
-    actionBar.appendChild(saveBtn);
-    actionBar.appendChild(draftBtn);
-
-    container.appendChild(formContainer);
-    container.appendChild(actionBar);
-}
-
 async function uploadImage(file) {
-    const formData = new FormData();
-    formData.append('image', file);
-
+    const fd = new FormData();
+    fd.append('image', file);
     try {
         const res = await fetchWithAuth(`${API_URL}/admin/upload`, {
             method: 'POST',
-            body: formData // do not set Content-Type header for FormData!
+            body: fd
         });
         const data = await res.json();
-        if (data.success) {
-            return data.url;
-        } else {
-            showToast('Image upload failed: ' + data.error, 'error');
-            return null;
-        }
+        if (data.success) return data.url;
+        showToast('Upload failed: ' + data.error, 'error');
     } catch (e) {
-        showToast('Network error during upload', 'error');
-        return null;
+        showToast('Upload failed', 'error');
     }
+    return null;
 }
 
-async function saveContent(section, data, status) {
+async function saveContent(sectionId, status) {
     try {
         const res = await fetchWithAuth(`${API_URL}/admin/content`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ section, data, status })
+            body: JSON.stringify({ section: sectionId, data: currentData, status })
         });
         const out = await res.json();
         if (out.success) {
-            showToast(out.message || 'Saved successfully');
+            showToast(out.message);
         } else {
-            showToast('Error saving: ' + out.error, 'error');
+            showToast('Save failed: ' + out.error, 'error');
         }
     } catch (e) {
-        showToast('Network error during save', 'error');
-    }
-}
-
-// --- Trash Manager ---
-async function renderTrashManager(container) {
-    container.innerHTML = `<h3>Trash / Restore</h3><div id="trash-list">Loading trash...</div>`;
-    try {
-        const res = await fetchWithAuth(`${API_URL}/admin/trash`);
-        const result = await res.json();
-
-        const listDiv = document.getElementById('trash-list');
-        listDiv.innerHTML = '';
-
-        if (result.success && result.data && result.data.items && result.data.items.length > 0) {
-            result.data.items.forEach(item => {
-                const itemDiv = document.createElement('div');
-                itemDiv.className = 'admin-section-form';
-
-                const title = item.itemData.title || item.itemData.name || 'Unnamed Item';
-
-                itemDiv.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <div>
-                            <h4 style="margin:0; margin-bottom:0.5rem;">Section: ${item.section}</h4>
-                            <p style="margin:0; color:#666; font-size:0.9em;">Item: ${title}</p>
-                            <p style="margin:0; color:#666; font-size:0.9em;">Deleted by: ${item.deletedBy} on ${new Date(item.timestamp).toLocaleString()}</p>
-                        </div>
-                        <div>
-                            <button class="btn btn-primary btn-sm restore-btn" data-id="${item.id}">Restore</button>
-                            <button class="btn btn-secondary btn-sm delete-btn" data-id="${item.id}" style="background:red; color:white; border:none;">Delete Permanently</button>
-                        </div>
-                    </div>
-                `;
-
-                listDiv.appendChild(itemDiv);
-            });
-
-            document.querySelectorAll('.restore-btn').forEach(btn => {
-                btn.addEventListener('click', async (e) => {
-                    const id = e.target.getAttribute('data-id');
-                    try {
-                        const r = await fetchWithAuth(`${API_URL}/admin/trash/restore`, {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({ trashId: id })
-                        });
-                        const out = await r.json();
-                        if (out.success) {
-                            showToast('Item restored');
-                            loadSection('trash', 'Trash / Restore');
-                        } else {
-                            showToast('Failed to restore: ' + out.error, 'error');
-                        }
-                    } catch (e) {
-                        showToast('Error restoring item', 'error');
-                    }
-                });
-            });
-
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', async (e) => {
-                    if (confirm("Are you sure you want to permanently delete this item?")) {
-                        const id = e.target.getAttribute('data-id');
-                        try {
-                            const r = await fetchWithAuth(`${API_URL}/admin/trash/delete`, {
-                                method: 'POST',
-                                headers: {'Content-Type': 'application/json'},
-                                body: JSON.stringify({ trashId: id })
-                            });
-                            const out = await r.json();
-                            if (out.success) {
-                                showToast('Item deleted');
-                                loadSection('trash', 'Trash / Restore');
-                            } else {
-                                showToast('Failed to delete: ' + out.error, 'error');
-                            }
-                        } catch (e) {
-                            showToast('Error deleting item', 'error');
-                        }
-                    }
-                });
-            });
-        } else {
-            listDiv.innerHTML = '<p>Trash is empty.</p>';
-        }
-    } catch (e) {
-        document.getElementById('trash-list').innerHTML = `<p>Error loading trash: ${e.message}</p>`;
+        showToast('Save error', 'error');
     }
 }
 
 // --- Users Manager ---
-async function renderUserManager(container) {
-    container.innerHTML = `<h3>Manage Users</h3><div id="users-list">Loading users...</div><button class="btn btn-secondary" onclick="showUserForm(document.getElementById('admin-content-area'))" style="margin-top:1rem;">+ Add New User</button>`;
-    try {
-        const res = await fetchWithAuth(`${API_URL}/admin/users`);
-        const result = await res.json();
+async function renderUsersManager(container) {
+    const res = await fetchWithAuth(`${API_URL}/admin/users`);
+    const { data } = await res.json();
 
-        const listDiv = document.getElementById('users-list');
-        listDiv.innerHTML = '';
+    container.innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+            <h3>User Accounts</h3>
+            <button class="btn btn-primary" id="add-user-btn">Add New User</button>
+        </div>
+        <div id="users-list"></div>
+    `;
 
-        if (result.success && result.data && result.data.users) {
-            result.data.users.forEach(u => {
-                const uDiv = document.createElement('div');
-                uDiv.className = 'admin-section-form';
-                uDiv.innerHTML = `
-                    <h4>${u.username} (${u.role})</h4>
-                    <button class="btn btn-primary btn-sm" onclick='editUser(${JSON.stringify(u)})'>Edit</button>
-                `;
-                listDiv.appendChild(uDiv);
-            });
-        }
-    } catch(e) {
-        document.getElementById('users-list').innerHTML = `<p>Error loading users.</p>`;
-    }
+    const list = document.getElementById('users-list');
+    data.users.forEach(u => {
+        const div = document.createElement('div');
+        div.className = 'admin-section-form';
+        div.innerHTML = `
+            <h4>${u.username} (${u.role})</h4>
+            <p>${u.permissions?.fullAccess ? 'Full Access (Admin)' : 'Restricted Access'}</p>
+        `;
+        list.appendChild(div);
+    });
+
+    document.getElementById('add-user-btn').onclick = () => showUserForm(container);
 }
 
-window.editUser = function(u) {
-    showUserForm(document.getElementById('admin-content-area'), u);
-}
-
-window.showUserForm = function(container, user = null) {
+function showUserForm(container) {
     container.innerHTML = `
         <div class="admin-section-form">
-            <h3>${user ? 'Edit' : 'Create'} User</h3>
+            <h3>Create/Edit User</h3>
             <div class="form-group">
                 <label>Username</label>
-                <input type="text" id="nu-username" value="${user ? user.username : ''}">
+                <input type="text" id="nu-username">
             </div>
             <div class="form-group">
                 <label>Password (leave blank to keep current if editing)</label>
-                <input type="password" id="nu-password">
+                <input type="text" id="nu-password">
             </div>
             <div class="form-group">
                 <label>Role / Title</label>
-                <input type="text" id="nu-role" value="${user ? user.role : ''}">
+                <input type="text" id="nu-role">
             </div>
             <div class="form-group">
                 <label>
-                    <input type="checkbox" id="nu-full-access" ${user && user.permissions && user.permissions.fullAccess ? 'checked' : ''}> Full Administrator Access
+                    <input type="checkbox" id="nu-full-access"> Full Administrator Access
                 </label>
             </div>
 
-            <div id="granular-perms" class="permissions-grid" style="margin-bottom: 1rem;">
-                <h4>Section Permissions (if not Full Admin)</h4>
-                ${SECTIONS.filter(s => !s.adminOnly).map(s => `
-                    <div class="perm-box" style="margin-bottom: 0.5rem; padding: 0.5rem; border: 1px solid #eee;">
-                        <strong>${s.label}</strong><br>
-                        <label><input type="checkbox" class="perm-cb" data-section="${s.id}" data-action="view" ${user && user.permissions && user.permissions[s.id] && user.permissions[s.id].view ? 'checked' : ''}> View</label>
-                        <label><input type="checkbox" class="perm-cb" data-section="${s.id}" data-action="edit" ${user && user.permissions && user.permissions[s.id] && user.permissions[s.id].edit ? 'checked' : ''}> Edit</label>
-                        <label><input type="checkbox" class="perm-cb" data-section="${s.id}" data-action="publish" ${user && user.permissions && user.permissions[s.id] && user.permissions[s.id].publish ? 'checked' : ''}> Publish</label>
-                    </div>
-                `).join('')}
+            <div id="granular-perms" class="permissions-grid">
+                <!-- Built dynamically -->
             </div>
 
-            <button class="btn btn-primary" onclick="saveUser('${user ? user.id : ''}')">Save User</button>
-            <button class="btn btn-secondary" onclick="loadSection('users', 'Manage Users')">Cancel</button>
+            <button class="btn btn-primary" onclick="saveUser()">Save User</button>
         </div>
     `;
+
+    const perms = document.getElementById('granular-perms');
+    SECTIONS.filter(s => !s.adminOnly).forEach(s => {
+        perms.innerHTML += `
+            <div class="perm-box">
+                <h4>${s.label}</h4>
+                <label><input type="checkbox" id="perm-${s.id}-view"> View</label><br>
+                <label><input type="checkbox" id="perm-${s.id}-edit"> Add/Edit</label><br>
+                <label><input type="checkbox" id="perm-${s.id}-publish"> Publish</label><br>
+            </div>
+        `;
+    });
 }
 
-window.saveUser = async function(id) {
+window.saveUser = async function() {
     const payload = {
-        id: id || undefined,
         username: document.getElementById('nu-username').value,
+        password: document.getElementById('nu-password').value,
         role: document.getElementById('nu-role').value,
         permissions: {
             fullAccess: document.getElementById('nu-full-access').checked
         }
     };
 
-    // Add granular
-    document.querySelectorAll('.perm-cb').forEach(cb => {
-        const sec = cb.dataset.section;
-        const act = cb.dataset.action;
-        if (!payload.permissions[sec]) payload.permissions[sec] = {};
-        payload.permissions[sec][act] = cb.checked;
-    });
-
-
-    const pw = document.getElementById('nu-password').value;
-    if (pw) payload.password = pw;
+    if (!payload.permissions.fullAccess) {
+        SECTIONS.filter(s => !s.adminOnly).forEach(s => {
+            payload.permissions[s.id] = {
+                view: document.getElementById(`perm-${s.id}-view`).checked,
+                edit: document.getElementById(`perm-${s.id}-edit`).checked,
+                add: document.getElementById(`perm-${s.id}-edit`).checked, // simplifying add/edit together
+                publish: document.getElementById(`perm-${s.id}-publish`).checked
+            };
+        });
+    }
 
     try {
         const res = await fetchWithAuth(`${API_URL}/admin/users`, {
@@ -638,4 +518,11 @@ window.actionDraft = async function(id, action) {
     } catch (e) {
         showToast('Action failed', 'error');
     }
+}
+
+// --- Trash Manager ---
+async function renderTrashManager(container) {
+    const res = await fetchWithAuth(`${API_URL}/admin/trash`);
+    const { data } = await res.json();
+    container.innerHTML = `<h3>Trash / Restore</h3><p>Deleted items will appear here (Not fully implemented in UI editor yet).</p>`;
 }

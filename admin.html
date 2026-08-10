@@ -3,62 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Abundant Solutions</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <title>Abundant Solutions - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-    <div id="app-container">
-
-        <!-- Login Screen -->
-        <div id="login-screen" class="screen">
-            <div class="login-box">
-                <h2>Admin Login</h2>
-                <form id="login-form">
-                    <div class="form-group">
-                        <label for="username">Username</label>
-                        <input type="text" id="username" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="password">Password</label>
-                        <input type="password" id="password" required>
-                    </div>
-                    <div id="login-error" class="error-message"></div>
-                    <button type="submit" class="btn btn-primary">Login</button>
-                </form>
-            </div>
+    <div id="login-screen" class="admin-container login-container">
+        <div class="card login-card">
+            <h2>Admin Login</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div id="login-error" class="error-text"></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+            </form>
         </div>
-
-        <!-- Dashboard Screen -->
-        <div id="dashboard-screen" class="screen hidden">
-            <aside class="sidebar">
-                <div class="sidebar-header">
-                    <h2>Admin Panel</h2>
-                    <p id="user-info"></p>
-                </div>
-                <nav id="sidebar-nav">
-                    <!-- Nav items populated via JS -->
-                </nav>
-                <div class="sidebar-footer">
-                    <button id="logout-btn" class="btn btn-secondary">Logout</button>
-                </div>
-            </aside>
-
-            <main class="main-content">
-                <header class="content-header">
-                    <h2 id="content-title">Dashboard</h2>
-                </header>
-
-                <div id="admin-content-area" class="content-area">
-                    <!-- Dynamic form editor rendered here -->
-                </div>
-            </main>
-        </div>
-
     </div>
 
-    <!-- Notification Toast -->
-    <div id="notification-area"></div>
+    <div id="dashboard-screen" class="admin-dashboard hidden">
+        <aside class="admin-sidebar">
+            <div class="admin-brand">
+                <h3>Abundant Solutions</h3>
+                <small>Admin Dashboard</small>
+            </div>
+
+            <nav class="admin-nav" id="admin-nav">
+                <!-- Nav items generated based on permissions -->
+            </nav>
+
+            <div class="admin-user-info">
+                <p>Logged in as: <strong id="current-user"></strong></p>
+                <button id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <h2 id="current-section-title">Dashboard</h2>
+                <div class="header-actions" id="header-actions">
+                    <!-- Dynamic buttons like "Publish", "Submit for Review" -->
+                </div>
+            </header>
+
+            <div class="admin-content-area" id="admin-content-area">
+                <!-- Forms and content injected here -->
+                <p>Select a section from the sidebar to manage its content.</p>
+            </div>
+            <div id="notification-area"></div>
+        </main>
+    </div>
 
     <script src="js/admin.js"></script>
 </body>

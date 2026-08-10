@@ -3,75 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Team - Abundant Solutions</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <title>Our Team | Abundant Solutions</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <img src="https://i.ibb.co/6803pZz/AS-LOGO-1.png" alt="Abundant Solutions Logo">
-        </div>
-        <nav>
-            <button class="menu-toggle" aria-label="Toggle menu">☰</button>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="team.html" class="active">Team</a></li>
-                <li><a href="contact.html">Contact</a></li>
-            </ul>
+    <header class="main-header">
+        <nav class="container nav-container">
+            <a href="index.html" class="logo">Abundant Solutions</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="team.html" class="active">Team</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <button class="mobile-menu-btn" aria-label="Toggle menu">☰</button>
         </nav>
     </header>
 
     <main>
-        <section class="page-header text-center padding-y">
-            <h1 id="team-header-title" class="fade-in">Our Team</h1>
+        <section class="page-header">
+            <div class="container">
+                <h1 id="team-header-title">Our Team</h1>
+                <p class="subtitle" id="team-header-subtitle">Loading...</p>
+            </div>
         </section>
 
-        <section class="team-section container padding-y">
-            <div id="team-list" class="grid-layout fade-in" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+        <section class="team-section section-padding">
+            <div class="container">
+                <div class="grid" id="team-grid">
+                    <!-- Team will be injected here -->
+                </div>
             </div>
         </section>
     </main>
 
-    <footer>
-        <div class="footer-content">
-            <p>&copy; 2026 Abundant Solutions. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <script src="js/main.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             try {
                 const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-                    ? '/api'
+                    ? 'http://localhost:8787/api'
                     : 'https://winter-cloud-04a2.dtech2services.workers.dev/api';
 
                 const res = await fetch(`${API_URL}/team`);
                 if (res.ok) {
                     const { data } = await res.json();
                     document.getElementById('team-header-title').textContent = data.header.title;
+                    document.getElementById('team-header-subtitle').textContent = data.header.subtitle;
 
-                    const list = document.getElementById('team-list');
-                    if (data.items && data.items.length > 0) {
-                        data.items.forEach(member => {
-                            const div = document.createElement('div');
-                            div.className = 'card fade-in text-center';
-                            div.innerHTML = `
-                                <img src="${member.image}" alt="${member.name}" style="width:150px; height:150px; border-radius:50%; object-fit:cover; margin:0 auto 1rem;">
-                                <h3>${member.name}</h3>
-                                <p><strong>${member.role}</strong></p>
-                                <p>${member.bio}</p>
-                            `;
-                            list.appendChild(div);
-                        });
-                    } else {
-                        list.innerHTML = '<p>No team members listed yet.</p>';
-                    }
+                    const grid = document.getElementById('team-grid');
+                    grid.innerHTML = data.members.map(member => `
+                        <div class="card team-card" style="text-align: center;">
+                            <img src="${member.image}" alt="${member.name}" style="width: 200px; height: 200px; object-fit: cover; border-radius: 50%; margin: 0 auto 1rem;">
+                            <h3>${member.name}</h3>
+                            <p style="color: var(--primary-color); font-weight: bold; margin-bottom: 0.5rem;">${member.role}</p>
+                            <p>${member.bio}</p>
+                        </div>
+                    `).join('');
                 }
-            } catch (error) {
-                console.error('Error fetching team:', error);
-                document.getElementById('team-list').innerHTML = '<p>Failed to load team.</p>';
+            } catch (e) {
+                console.error("Failed to load team", e);
             }
         });
     </script>

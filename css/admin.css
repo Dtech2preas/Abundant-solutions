@@ -1,131 +1,115 @@
-/* Admin specific overrides to keep it distinct but cohesive */
-body {
-    background-color: #f4f7f6;
-    margin: 0;
-    font-family: Arial, sans-serif;
-}
-
-#app-container {
+.admin-container {
     display: flex;
+    justify-content: center;
+    align-items: center;
     min-height: 100vh;
+    background-color: var(--bg-light);
 }
 
-.screen {
+.login-card {
     width: 100%;
-    display: flex;
+    max-width: 400px;
+    padding: 2rem;
+}
+
+.error-text {
+    color: red;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
 }
 
 .hidden {
     display: none !important;
 }
 
-/* Login */
-#login-screen {
-    justify-content: center;
-    align-items: center;
+.admin-dashboard {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f4f6f8;
 }
 
-.login-box {
-    background: white;
-    padding: 2rem;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    width: 100%;
-    max-width: 400px;
-}
-
-.login-box h2 {
-    margin-top: 0;
-    color: #4a5c50; /* Primary brand color from styles.css */
-}
-
-/* Dashboard Layout */
-.sidebar {
+.admin-sidebar {
     width: 250px;
-    background: #2c3e32;
+    background-color: var(--text-color);
     color: white;
     display: flex;
     flex-direction: column;
 }
 
-.sidebar-header {
+.admin-brand {
     padding: 1.5rem;
-    background: #1e2b23;
-}
-
-.sidebar-header h2 {
-    margin: 0;
-    font-size: 1.2rem;
-}
-
-#user-info {
-    font-size: 0.8rem;
-    opacity: 0.8;
-}
-
-#sidebar-nav {
-    flex-grow: 1;
-    overflow-y: auto;
-}
-
-.nav-item {
-    display: block;
-    padding: 1rem 1.5rem;
-    color: white; /* Ensure text is white and visible */
-    text-decoration: none;
     border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.admin-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 0;
+}
+
+.admin-nav-item {
+    display: block;
+    padding: 0.75rem 1.5rem;
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    transition: all 0.3s ease;
     cursor: pointer;
 }
 
-.nav-item:hover, .nav-item.active {
-    background: #4a5c50;
+.admin-nav-item:hover, .admin-nav-item.active {
+    color: white;
+    background-color: rgba(255,255,255,0.1);
+    border-left: 4px solid var(--primary-color);
 }
 
-.sidebar-footer {
-    padding: 1rem;
+.admin-user-info {
+    padding: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.9rem;
 }
 
-.main-content {
-    flex-grow: 1;
+.admin-main {
+    flex: 1;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
 }
 
-.content-header {
-    background: white;
-    padding: 1rem 2rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+.admin-header {
+    background-color: white;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e0e0e0;
 }
 
-.content-area {
+.admin-content-area {
     padding: 2rem;
     max-width: 1000px;
 }
 
-/* Form Styles */
 .admin-section-form {
     background: white;
-    padding: 1.5rem;
+    padding: 2rem;
     border-radius: 8px;
-    margin-bottom: 1.5rem;
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 2rem;
 }
 
 .form-group {
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 0.5rem;
     font-weight: bold;
-    color: #333;
-    text-transform: capitalize;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
 }
 
 .form-group input[type="text"],
-.form-group input[type="password"],
+.form-group input[type="url"],
 .form-group textarea {
     width: 100%;
     padding: 0.75rem;
@@ -139,85 +123,68 @@ body {
     resize: vertical;
 }
 
-/* Repeatable items */
+.image-preview {
+    max-width: 200px;
+    max-height: 200px;
+    margin-top: 1rem;
+    border-radius: 4px;
+    display: block;
+}
+
 .repeatable-item {
-    border: 1px dashed #ccc;
+    border: 1px solid #eee;
     padding: 1rem;
     margin-bottom: 1rem;
+    border-radius: 4px;
     position: relative;
     background: #fafafa;
 }
 
 .remove-item-btn {
     position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    background: #e74c3c;
+    top: 1rem;
+    right: 1rem;
+    background: red;
     color: white;
     border: none;
     padding: 0.25rem 0.5rem;
-    border-radius: 3px;
+    border-radius: 4px;
     cursor: pointer;
 }
 
-.image-preview {
-    max-width: 200px;
-    max-height: 200px;
-    display: block;
-    margin-bottom: 0.5rem;
-    border-radius: 4px;
-}
-
-/* Actions */
-.action-bar {
-    margin-top: 2rem;
-    display: flex;
+.permissions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 1rem;
+    margin-top: 1rem;
 }
 
-.btn {
-    padding: 0.75rem 1.5rem;
-    border: none;
+.perm-box {
+    background: #f9f9f9;
+    padding: 1rem;
+    border: 1px solid #ddd;
     border-radius: 4px;
-    cursor: pointer;
-    font-weight: bold;
 }
 
-.btn-primary {
-    background: #a4c3a2;
-    color: #1e2b23;
-}
-
-.btn-primary:hover {
-    background: #8fb18d;
-}
-
-.btn-secondary {
-    background: #eee;
-    color: #333;
-}
-
-/* Toasts */
 #notification-area {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    z-index: 1000;
+    z-index: 9999;
 }
 
 .toast {
     background: #333;
     color: white;
-    padding: 1rem;
+    padding: 1rem 1.5rem;
     border-radius: 4px;
     margin-top: 0.5rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     opacity: 0;
     transition: opacity 0.3s;
 }
-
 .toast.show {
     opacity: 1;
 }
-
-.toast.success { background: #4caf50; }
-.toast.error { background: #f44336; }
+.toast.success { background-color: #28a745; }
+.toast.error { background-color: #dc3545; }

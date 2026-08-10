@@ -1,0 +1,7 @@
+name = "damp-silence-9ec3"
+main = "worker.js"
+compatibility_date = "2026-08-10"
+
+[[kv_namespaces]]
+binding = "ABUNDANT_KV"
+id = "fake-id"

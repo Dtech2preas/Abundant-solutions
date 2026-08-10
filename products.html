@@ -3,43 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Products - Abundant Solutions</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <title>Products | Abundant Solutions</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <img src="https://i.ibb.co/6803pZz/AS-LOGO-1.png" alt="Abundant Solutions Logo">
-        </div>
-        <nav>
-            <button class="menu-toggle" aria-label="Toggle menu">☰</button>
-            <ul class="nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="solutions.html">Solutions</a></li>
-                <li><a href="impact.html">Impact</a></li>
-                <li><a href="portfolio.html">Portfolio</a></li>
-                <li><a href="contact.html">Contact</a></li>
-                <li><a href="products.html" class="active">Products</a></li>
-            </ul>
+    <header class="main-header">
+        <nav class="container nav-container">
+            <a href="index.html" class="logo">Abundant Solutions</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="solutions.html">Solutions</a>
+                <a href="products.html" class="active">Products</a>
+                <a href="impact.html">Impact</a>
+                <a href="portfolio.html">Portfolio</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <button class="mobile-menu-btn" aria-label="Toggle menu">☰</button>
         </nav>
     </header>
 
     <main>
-        <section class="page-header text-center padding-y">
-            <h1 id="products-header-title" class="fade-in">Our Products</h1>
+        <section class="page-header">
+            <div class="container">
+                <h1 id="products-header-title">Our Products</h1>
+                <p class="subtitle" id="products-header-subtitle">Loading...</p>
+            </div>
         </section>
 
-        <section class="products-section container padding-y">
-            <div id="products-list" class="grid-layout fade-in" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
-                <!-- Products will be injected here via API -->
+        <section class="products-section section-padding">
+            <div class="container">
+                <div class="grid" id="products-grid">
+                    <!-- Products will be injected here -->
+                </div>
             </div>
         </section>
     </main>
 
-    <footer>
-        <div class="footer-content">
-            <p>&copy; 2026 Abundant Solutions. All rights reserved.</p>
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <h3>Abundant Solutions</h3>
+                    <p>Create. Connect. Grow. Impact.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="about.html">About Us</a>
+                    <a href="solutions.html">Services</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Abundant Solutions. All rights reserved.</p>
+            </div>
         </div>
     </footer>
 
@@ -47,36 +63,35 @@
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             try {
+                const response = await fetch('http://localhost:8787/api/products'); // Replace with live URL later if needed, main.js usually handles this but we'll inline a simple fetch or use main.js config
+                // Let's use the API_URL logic similar to existing code
                 const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-                    ? '/api'
+                    ? 'http://localhost:8787/api'
                     : 'https://winter-cloud-04a2.dtech2services.workers.dev/api'; // The worker URL
 
                 const res = await fetch(`${API_URL}/products`);
                 if (res.ok) {
                     const { data } = await res.json();
                     document.getElementById('products-header-title').textContent = data.header.title;
+                    document.getElementById('products-header-subtitle').textContent = data.header.subtitle;
 
-                    const list = document.getElementById('products-list');
-                    if (data.items && data.items.length > 0) {
-                        data.items.forEach(prod => {
-                            const div = document.createElement('div');
-                            div.className = 'card fade-in';
-                            div.innerHTML = `
-                                <img src="${prod.image}" alt="${prod.name}" style="width:100%; height:auto; border-radius:8px;">
-                                <h3>${prod.name}</h3>
-                                <p>${prod.description}</p>
-                                <p><strong>Price:</strong> ${prod.priceType === \'free\' ? \'Free\' : (prod.priceType === \'hourly\' ? \'R\' + prod.price + \'/hr\' : \'R\' + prod.price)}</p>
-                                <a href="https://wa.me/27734273295?text=Hi, I am interested in ${encodeURIComponent(prod.name)}" target="_blank" class="btn btn-primary" style="display:inline-block; margin-top:10px;">Inquire via WhatsApp</a>
-                            `;
-                            list.appendChild(div);
-                        });
-                    } else {
-                        list.innerHTML = '<p>No products available at the moment.</p>';
-                    }
+                    const grid = document.getElementById('products-grid');
+                    grid.innerHTML = data.items.map(item => `
+                        <div class="card product-card">
+                            <img src="${item.image}" alt="${item.imageAlt || item.title}" style="width:100%; border-radius: 8px;">
+                            <div class="card-content">
+                                <h3>${item.title}</h3>
+                                <p>${item.description}</p>
+                                <div style="display:flex; justify-content:space-between; margin-top:1rem; align-items:center;">
+                                    <strong>${item.priceType}: ${item.price}</strong>
+                                    <a href="https://wa.me/${item.whatsappNumber}?text=Hi! I'm interested in ${encodeURIComponent(item.title)}" class="btn btn-primary" target="_blank">Order via WhatsApp</a>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
                 }
-            } catch (error) {
-                console.error('Error fetching products:', error);
-                document.getElementById('products-list').innerHTML = '<p>Failed to load products.</p>';
+            } catch (e) {
+                console.error("Failed to load products", e);
             }
         });
     </script>
