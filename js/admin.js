@@ -21,7 +21,8 @@ const SECTIONS = [
     { id: 'contact', label: 'Contact' },
     { id: 'users', label: 'Manage Users', adminOnly: true },
     { id: 'drafts', label: 'Review Drafts', adminOnly: true },
-    { id: 'trash', label: 'Trash / Restore', adminOnly: true }
+    { id: 'trash', label: 'Trash / Restore', adminOnly: true },
+    { id: 'settings', label: 'System Settings', adminOnly: true }
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -106,6 +107,11 @@ function showDashboard() {
 
     renderSidebar();
 
+    // Check for automatic migration if fullAccess
+    if (session.permissions && session.permissions.fullAccess) {
+        checkAndRunMigration();
+    }
+
     // Load first non-admin section by default
     const defaultSec = SECTIONS.find(s => !s.adminOnly);
     if (defaultSec) loadSection(defaultSec.id, defaultSec.label);
@@ -155,6 +161,8 @@ async function loadSection(id, label) {
             await renderDraftsManager(container);
         } else if (id === 'trash') {
             await renderTrashManager(container);
+        } else if (id === 'settings') {
+            renderSettingsManager(container);
         } else {
             // Standard Content
             const res = await fetchWithAuth(`${API_URL}/admin/content?section=${id}`);
@@ -638,4 +646,76 @@ window.actionDraft = async function(id, action) {
     } catch (e) {
         showToast('Action failed', 'error');
     }
+}
+
+// --- Settings & Migration ---
+async function checkAndRunMigration() {
+    try {
+        // Check if home section exists to determine if we need to migrate
+        const res = await fetchWithAuth(`${API_URL}/admin/content?section=home`);
+        const data = await res.json();
+
+        // If data is empty or missing, run migration
+        if (data.success && (!data.data || Object.keys(data.data).length === 0)) {
+            console.log("KV store seems empty. Running automatic migration...");
+            showToast('Initializing site data...', 'info');
+            await runMigration();
+        }
+    } catch (e) {
+        console.error("Error checking migration status", e);
+    }
+}
+
+async function runMigration() {
+    try {
+        // Fetch data.json from the root
+        const dataRes = await fetch('../data.json');
+        if (!dataRes.ok) throw new Error('Could not fetch data.json');
+
+        const jsonData = await dataRes.json();
+
+        // Post to migration endpoint
+        const migrateRes = await fetchWithAuth(`${API_URL}/admin/migrate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(jsonData)
+        });
+
+        const migrateResult = await migrateRes.json();
+
+        if (migrateResult.success) {
+            showToast('Migration completed successfully', 'success');
+            // Reload the current section if needed
+            if (currentSection && currentSection !== 'settings' && currentSection !== 'users' && currentSection !== 'drafts' && currentSection !== 'trash') {
+                const sec = SECTIONS.find(s => s.id === currentSection);
+                if (sec) loadSection(sec.id, sec.label);
+            }
+        } else {
+            showToast('Migration failed: ' + migrateResult.error, 'error');
+        }
+    } catch (e) {
+        showToast('Migration error: ' + e.message, 'error');
+        console.error("Migration error", e);
+    }
+}
+
+function renderSettingsManager(container) {
+    container.innerHTML = `
+        <div class="admin-section-form">
+            <h3>System Settings</h3>
+            <p>Manage advanced system settings and data initialization.</p>
+            <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #ddd;">
+            <h4>Data Migration</h4>
+            <p style="margin-bottom: 1rem; color: #555;">Seed the initial website data from data.json into the Cloudflare KV store. This will overwrite existing content for matched keys, but will preserve user credentials.</p>
+            <button id="migrate-btn" class="btn btn-primary">Migrate / Seed Initial Data</button>
+        </div>
+    `;
+
+    document.getElementById('migrate-btn').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        e.target.textContent = 'Migrating...';
+        await runMigration();
+        e.target.disabled = false;
+        e.target.textContent = 'Migrate / Seed Initial Data';
+    });
 }

@@ -116,6 +116,7 @@ export default {
       const requiresFullAccess = (p, m) => {
           if (p.startsWith("/api/admin/users")) return true;
           if (p.startsWith("/api/admin/drafts/action")) return true;
+          if (p.startsWith("/api/admin/migrate")) return true;
           return false;
       };
 
@@ -297,6 +298,24 @@ export default {
            await env.ABUNDANT_KV.put("site:trash", JSON.stringify(trash));
 
            return jsonResponse({ success: true, message: "Item permanently deleted" });
+         } catch (e) {
+           return jsonResponse({ success: false, error: e.message }, 500);
+         }
+      }
+
+      if (path === "/api/admin/migrate" && method === "POST") {
+         try {
+           const payload = await request.json();
+
+           // Iterate through payload and put into KV
+           for (const [key, value] of Object.entries(payload)) {
+             // Skip admin:users to preserve credentials
+             if (key === "admin:users") continue;
+
+             await env.ABUNDANT_KV.put(key, JSON.stringify(value));
+           }
+
+           return jsonResponse({ success: true, message: "Migration completed successfully." });
          } catch (e) {
            return jsonResponse({ success: false, error: e.message }, 500);
          }
