@@ -1,0 +1,12 @@
+{
+  "name": "abundant-solutions",
+  "version": "1.0.0",
+  "description": "Abundant Solutions Website",
+  "main": "worker.js",
+  "scripts": {
+    "build": "echo 'No build step required'",
+    "test": "echo 'No tests specified'"
+  },
+  "author": "",
+  "license": "ISC"
+}
