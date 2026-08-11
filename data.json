@@ -81,7 +81,7 @@
         "title": "Our Mission",
         "items": [
           "To deliver high-quality, affordable, and innovative services tailored to the unique needs of our clients.",
-          "To strengthen our clients\u2019 presence and influence through exceptional, relevant, and impactful service delivery."
+          "To strengthen our clients’ presence and influence through exceptional, relevant, and impactful service delivery."
         ]
       },
       "vision": {
@@ -236,13 +236,13 @@
       {
         "id": "community-action",
         "type": "flow",
-        "title": "01 \u2014 Community Action",
-        "subtitle": "Mandela Day 2026 \u2014 Wells Estate",
+        "title": "01 — Community Action",
+        "subtitle": "Mandela Day 2026 — Wells Estate",
         "date": "16 July 2026",
         "content": [
           "As part of Mandela Day, Abundant Solutions joined community organisations and developers in Wells Estate for 67 minutes of service, including home visits and a street soup kitchen."
         ],
-        "quote": "\u201cIt is in your hands to make a better world for all who live in it.\u201d<br>\u2014 Nelson Mandela",
+        "quote": "“It is in your hands to make a better world for all who live in it.”<br>— Nelson Mandela",
         "images": [
           "https://i.imgur.com/M3AgNw5.jpeg",
           "https://i.imgur.com/Tvjv0I4.jpeg",
@@ -255,7 +255,7 @@
       {
         "id": "supporting-youth",
         "type": "unboxed",
-        "title": "02 \u2014 Supporting Young People",
+        "title": "02 — Supporting Young People",
         "subtitle": "Helping a Future Fine Artist Find His Path",
         "content": [
           "At the beginning of 2025, a young aspiring artist approached Abundant Solutions for guidance on his university application. After reviewing his goals and artwork, we encouraged him to strengthen his portfolio and prepare for the Fine Art selection process.",
@@ -268,12 +268,12 @@
       {
         "id": "giving-back",
         "type": "flow",
-        "title": "03 \u2014 Giving Back Through Partnership",
+        "title": "03 — Giving Back Through Partnership",
         "subtitle": "Mandela Month 2026",
         "date": "17 July 2026",
         "content": [
           "During Mandela Month, Abundant Solutions worked with community partners to support people and families in need.",
-          "Together with Victory Bible Church \u2013 Gqeberha Assembly, clothing donations were collected and delivered to Qumbu.",
+          "Together with Victory Bible Church – Gqeberha Assembly, clothing donations were collected and delivered to Qumbu.",
           "We also received school-shoe donations from Ubunye Community Developers, which will support learners through our Community Mentorship Initiative in Qumbu.",
           "As part of Mandela Month, Abundant Solutions also contributed a blanket to the Nelson Mandela University Blanket Drive, supporting learners at the Gelvandale Hostel of Hope.",
           "<span style=\"font-weight: bold; color: var(--primary-color);\">Every day can be a Mandela Day.</span>"
@@ -288,13 +288,13 @@
       {
         "id": "community-orgs",
         "type": "flow",
-        "title": "04 \u2014 Supporting Community Organisations",
+        "title": "04 — Supporting Community Organisations",
         "subtitle": "Growing With RiseUp Kiddies",
         "date": "A partnership since 2020",
         "content": [
           "Abundant Solutions has supported RiseUp Kiddies with branding, promotional and communication materials throughout their community work.",
           "Our support has included:",
-          "<strong>Posters \u00b7 Flyers \u00b7 Banners \u00b7 Certificates \u00b7 Programmes \u00b7 Branded Stationery \u00b7 Educational Materials \u00b7 Social Media Graphics \u00b7 Event Branding \u00b7 Printing & Design</strong>",
+          "<strong>Posters · Flyers · Banners · Certificates · Programmes · Branded Stationery · Educational Materials · Social Media Graphics · Event Branding · Printing & Design</strong>",
           "We're proud to have contributed to their work in the community and look forward to continuing the partnership."
         ],
         "images": [
@@ -307,7 +307,7 @@
       "title": "Our Commitment",
       "content": "Our impact extends beyond individual projects. Through community partnerships, mentorship, skills development and support for organisations making a difference, we continue to use our skills and resources to contribute to stronger communities.",
       "tagline": "Create. Connect. Grow. Impact.",
-      "buttonText": "Let's Make an Impact Together \u2192",
+      "buttonText": "Let's Make an Impact Together →",
       "buttonLink": "contact.html"
     }
   },
@@ -421,23 +421,6 @@
   "site:testimonials": {
     "header": {
       "title": "Testimonials"
-    }
-  },
-  "site:settings": {
-    "header": {
-      "title": "System Settings"
-    },
-    "theme": {
-      "primaryColor": "#386641",
-      "secondaryColor": "#a7c957",
-      "accentColor": "#f2e8cf",
-      "textColor": "#333333",
-      "textLightColor": "#555555",
-      "bgColor": "#ffffff",
-      "fontMain": "Roboto",
-      "fontHeading": "Georgia",
-      "fontSizeBase": 18,
-      "fontSizeHeading": 32
     }
   }
 }

@@ -1,0 +1,8 @@
+{
+  "name": "abundant-solutions",
+  "version": "1.0.0",
+  "description": "Abundant Solutions Website",
+  "scripts": {
+    "test": "echo \"No test specified\""
+  }
+}

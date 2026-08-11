@@ -22,7 +22,7 @@ const SECTIONS = [
     { id: 'users', label: 'Manage Users', adminOnly: true },
     { id: 'drafts', label: 'Review Drafts', adminOnly: true },
     { id: 'trash', label: 'Trash / Restore', adminOnly: true },
-    { id: 'settings', label: 'System Settings', adminOnly: true }
+    { id: 'settings', label: 'System Settings' }
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -217,7 +217,7 @@ async function loadSection(id, label) {
         console.error(e);
 
         // As a last resort fallback, still try to render empty editor
-        if (id !== 'users' && id !== 'drafts' && id !== 'trash') {
+        if (id !== 'users' && id !== 'drafts' && id !== 'trash' && id !== 'settings') {
             try {
                 currentData = {};
                 renderContentEditor(id, container);
@@ -257,18 +257,12 @@ function buildFormEditor(data, path = []) {
 
     const wrapper = document.createElement('div');
 
-    if (typeof data === 'string' || typeof data === 'number') {
+    if (typeof data === 'string') {
         const group = document.createElement('div');
         group.className = 'form-group';
 
         const pathKey = path.length > 0 ? String(path[path.length - 1]) : 'Value';
-        const pathKeyLower = pathKey.toLowerCase();
-
-        const isImage = typeof data === 'string' && (data.match(/\.(jpeg|jpg|gif|png)$/i) || data.includes('imgur.com') || data.includes('imgbb.com') || (pathKeyLower.includes('image') && !pathKeyLower.includes('alt')));
-        const isColor = typeof data === 'string' && (pathKeyLower.includes('color') || data.startsWith('#'));
-        const isFontFamily = pathKeyLower.includes('font') && !pathKeyLower.includes('size');
-        const isFontSize = pathKeyLower.includes('fontsize') || pathKeyLower.includes('size');
-
+        const isImage = data.match(/\.(jpeg|jpg|gif|png)$/i) || data.includes('imgur.com') || data.includes('imgbb.com') || (pathKey.toLowerCase().includes('image') && !pathKey.toLowerCase().includes('alt'));
         const labelText = getFriendlyLabel(pathKey);
 
         if (isImage) {
@@ -301,108 +295,6 @@ function buildFormEditor(data, path = []) {
             const input = document.createElement('textarea');
             input.value = data;
             input.onchange = (e) => updateDataByPath(path, e.target.value);
-            group.appendChild(label);
-            group.appendChild(input);
-        } else if (isColor) {
-            const label = document.createElement('label');
-            label.textContent = labelText;
-
-            const colorContainer = document.createElement('div');
-            colorContainer.style.display = 'flex';
-            colorContainer.style.alignItems = 'center';
-            colorContainer.style.gap = '10px';
-
-            const input = document.createElement('input');
-            input.type = 'color';
-            input.value = typeof data === 'string' && data.startsWith('#') && data.length <= 9 ? data : '#000000';
-            input.style.width = '50px';
-            input.style.height = '40px';
-            input.style.padding = '0';
-            input.style.border = 'none';
-            input.style.cursor = 'pointer';
-
-            const textInput = document.createElement('input');
-            textInput.type = 'text';
-            textInput.value = data;
-            textInput.style.flex = '1';
-
-            input.onchange = (e) => {
-                textInput.value = e.target.value;
-                updateDataByPath(path, e.target.value);
-            };
-            textInput.onchange = (e) => {
-                if (e.target.value.startsWith('#')) {
-                    input.value = e.target.value.substring(0, 7);
-                }
-                updateDataByPath(path, e.target.value);
-            };
-
-            colorContainer.appendChild(input);
-            colorContainer.appendChild(textInput);
-
-            group.appendChild(label);
-            group.appendChild(colorContainer);
-        } else if (isFontFamily) {
-            const label = document.createElement('label');
-            label.textContent = labelText;
-
-            const select = document.createElement('select');
-            const fonts = [
-                "'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-                "'Georgia', serif",
-                "'Roboto', sans-serif",
-                "'Open Sans', sans-serif",
-                "'Montserrat', sans-serif",
-                "'Lato', sans-serif",
-                "'Oswald', sans-serif",
-                "'Playfair Display', serif",
-                "'Poppins', sans-serif",
-                "'Merriweather', serif"
-            ];
-
-            // Extract current font name for display comparison
-            const currentFontStr = String(data);
-
-            let foundMatch = false;
-            fonts.forEach(font => {
-                const option = document.createElement('option');
-                option.value = font;
-
-                // Display friendly name
-                let displayName = font.split(',')[0].replace(/'/g, '');
-                option.textContent = displayName;
-
-                if (font === currentFontStr) {
-                    option.selected = true;
-                    foundMatch = true;
-                }
-                select.appendChild(option);
-            });
-
-            // If the current font isn't in the standard list, add it
-            if (!foundMatch && currentFontStr) {
-                 const customOption = document.createElement('option');
-                 customOption.value = currentFontStr;
-                 customOption.textContent = currentFontStr.split(',')[0].replace(/'/g, '') + " (Custom)";
-                 customOption.selected = true;
-                 select.appendChild(customOption);
-            }
-
-            select.onchange = (e) => updateDataByPath(path, e.target.value);
-
-            group.appendChild(label);
-            group.appendChild(select);
-        } else if (isFontSize) {
-            const label = document.createElement('label');
-            label.textContent = labelText + ' (px)';
-
-            const input = document.createElement('input');
-            input.type = 'number';
-            input.value = parseInt(data) || 16;
-            input.min = 8;
-            input.max = 120;
-            input.onchange = (e) => updateDataByPath(path, Number(e.target.value));
-
             group.appendChild(label);
             group.appendChild(input);
         } else {
@@ -860,33 +752,15 @@ async function runMigration() {
 
 function renderSettingsManager(container) {
     container.innerHTML = `
-        <div class="admin-section-form" id="theme-settings-container">
+        <div class="admin-section-form">
             <h3>System Settings</h3>
-            <p>Manage website theme and advanced system settings.</p>
-
-            <div id="theme-editor-wrapper" style="margin-bottom: 2rem;">
-               <!-- Theme editor will be rendered here -->
-            </div>
-
+            <p>Manage advanced system settings and data initialization.</p>
             <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #ddd;">
             <h4>Data Migration</h4>
             <p style="margin-bottom: 1rem; color: #555;">Seed the initial website data from data.json into the Cloudflare KV store. This will overwrite existing content for matched keys, but will preserve user credentials.</p>
             <button id="migrate-btn" class="btn btn-primary">Migrate / Seed Initial Data</button>
         </div>
     `;
-
-    if (currentData) {
-        const themeWrapper = document.getElementById('theme-editor-wrapper');
-        const themeForm = buildFormEditor(currentData, []);
-        themeWrapper.appendChild(themeForm);
-
-        const saveBtn = document.createElement('button');
-        saveBtn.className = 'btn btn-primary';
-        saveBtn.textContent = 'Save Theme Settings';
-        saveBtn.style.marginTop = '1rem';
-        saveBtn.onclick = () => saveContent('settings', 'publish');
-        themeWrapper.appendChild(saveBtn);
-    }
 
     document.getElementById('migrate-btn').addEventListener('click', async (e) => {
         e.target.disabled = true;

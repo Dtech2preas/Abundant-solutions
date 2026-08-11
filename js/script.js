@@ -298,9 +298,6 @@ function renderContactContent(data) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // Load theme before rendering page specific content
-    await loadThemeSettings();
-
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 
     if (currentPage === 'index.html' || currentPage === '') {
@@ -323,50 +320,3 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (data) renderContactContent(data);
     }
 });
-
-// Load and Apply Theme Settings
-async function loadThemeSettings() {
-    const settings = await fetchContent('settings');
-    if (settings && settings.theme) {
-        const root = document.documentElement;
-        const theme = settings.theme;
-
-        // Apply Colors
-        if (theme.primaryColor) root.style.setProperty('--primary-color', theme.primaryColor);
-        if (theme.secondaryColor) root.style.setProperty('--secondary-color', theme.secondaryColor);
-        if (theme.accentColor) root.style.setProperty('--accent-color', theme.accentColor);
-        if (theme.textColor) root.style.setProperty('--text-color', theme.textColor);
-        if (theme.textLightColor) root.style.setProperty('--text-light', theme.textLightColor);
-        if (theme.bgColor) root.style.setProperty('--bg-color', theme.bgColor);
-
-        // Apply Fonts
-        const applyFont = (fontValue, variableName) => {
-            if (fontValue) {
-                root.style.setProperty(variableName, fontValue);
-                // Try to load from Google Fonts if it's a specific font name without commas
-                if (!fontValue.includes(',') && fontValue.trim() !== '') {
-                    const fontName = fontValue.replace(/'/g, '').trim();
-                    const linkId = `google-font-${fontName.replace(/\s+/g, '-')}`;
-                    if (!document.getElementById(linkId)) {
-                        const link = document.createElement('link');
-                        link.id = linkId;
-                        link.rel = 'stylesheet';
-                        link.href = `https://fonts.googleapis.com/css2?family=${fontName.replace(/\s+/g, '+')}:wght@300;400;600;700&display=swap`;
-                        document.head.appendChild(link);
-                    }
-                }
-            }
-        };
-
-        applyFont(theme.fontMain, '--font-main');
-        applyFont(theme.fontHeading, '--font-heading');
-
-        // Apply Font Sizes
-        if (theme.fontSizeBase) {
-            document.body.style.fontSize = `${theme.fontSizeBase}px`;
-        }
-        if (theme.fontSizeHeading) {
-            root.style.setProperty('--font-size-heading', `${theme.fontSizeHeading}px`);
-        }
-    }
-}
