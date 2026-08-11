@@ -30,6 +30,7 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    font-size: var(--font-size-heading, inherit);
     font-weight: normal;
     color: var(--primary-color);
     margin-bottom: 1rem;
