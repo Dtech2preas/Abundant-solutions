@@ -182,6 +182,25 @@ async function loadSection(id, label) {
         } else if (id === 'trash') {
             await renderTrashManager(container);
         } else if (id === 'settings') {
+            // Settings needs data to render the theme editor
+            const res = await fetchWithAuth(`${API_URL}/admin/content?section=${id}`);
+            const data = await res.json();
+            if (data.success) {
+                currentData = data.data;
+                if (!currentData || (typeof currentData === 'object' && Object.keys(currentData).length === 0)) {
+                    try {
+                        const fallbackRes = await fetch('../data.json');
+                        if (fallbackRes.ok) {
+                            const fallbackData = await fallbackRes.json();
+                            if (fallbackData[`site:${id}`]) {
+                                currentData = fallbackData[`site:${id}`];
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Failed to load fallback data', e);
+                    }
+                }
+            }
             renderSettingsManager(container);
         } else {
             // Standard Content
