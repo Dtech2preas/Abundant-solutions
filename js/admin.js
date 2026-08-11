@@ -496,10 +496,42 @@ function buildFormEditor(data, path = []) {
         wrapper.appendChild(addBtn);
 
     } else if (typeof data === 'object' && data !== null) {
+        // If this is an object (like 'theme' or 'header' in settings), optionally add a heading
+        const isRootObject = path.length === 0;
+
         for (const key in data) {
             if (key !== 'id') {
+                // To prevent deeply nested divs from breaking the grid layout,
+                // we can just unwrap them if they are simple objects being built
                 const subEditor = buildFormEditor(data[key], [...path, key]);
-                wrapper.appendChild(subEditor);
+
+                // If subEditor only contains form-groups (like when parsing the theme object),
+                // it might be wrapped in another div.
+                if (typeof data[key] !== 'object' || Array.isArray(data[key])) {
+                     wrapper.appendChild(subEditor);
+                } else {
+                     // It's a nested object (e.g. 'header' or 'theme' inside settings).
+                     // Add a small section title.
+                     const sectionTitle = document.createElement('h4');
+                     sectionTitle.textContent = getFriendlyLabel(key);
+                     sectionTitle.style.gridColumn = '1 / -1'; // Span full width if in a grid
+                     sectionTitle.style.marginTop = '1rem';
+                     sectionTitle.style.marginBottom = '0.5rem';
+                     sectionTitle.style.borderBottom = '1px solid #ddd';
+                     sectionTitle.style.paddingBottom = '0.25rem';
+                     sectionTitle.style.width = '100%';
+
+                     wrapper.appendChild(sectionTitle);
+
+                     // SubEditor is a wrapper containing the fields of that object
+                     // We can style it as a sub-grid to maintain layout
+                     subEditor.style.display = 'grid';
+                     subEditor.style.gridTemplateColumns = 'repeat(auto-fill, minmax(250px, 1fr))';
+                     subEditor.style.gap = '1rem';
+                     subEditor.style.gridColumn = '1 / -1'; // Ensure it spans the parent grid
+
+                     wrapper.appendChild(subEditor);
+                }
             }
         }
     }
@@ -896,14 +928,24 @@ function renderSettingsManager(container) {
 
     if (currentData) {
         const themeWrapper = document.getElementById('theme-editor-wrapper');
+
         const themeForm = buildFormEditor(currentData, []);
+
+        themeForm.style.display = 'grid';
+        themeForm.style.gridTemplateColumns = 'repeat(auto-fill, minmax(250px, 1fr))';
+        themeForm.style.gap = '1.5rem';
+        themeForm.style.background = '#fafafa';
+        themeForm.style.padding = '1.5rem';
+        themeForm.style.borderRadius = '8px';
+        themeForm.style.border = '1px solid #eaeaea';
+
         themeWrapper.appendChild(themeForm);
 
         const saveBtn = document.createElement('button');
         saveBtn.className = 'btn btn-primary';
         saveBtn.textContent = 'Save Theme Settings';
         saveBtn.style.marginTop = '1rem';
-        saveBtn.onclick = () => saveContent('settings', 'publish');
+        saveBtn.onclick = () => saveContent('settings', currentData, 'publish');
         themeWrapper.appendChild(saveBtn);
     }
 
