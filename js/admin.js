@@ -187,7 +187,7 @@ async function loadSection(id, label) {
             const data = await res.json();
             if (data.success) {
                 currentData = data.data;
-                if (!currentData || (typeof currentData === 'object' && Object.keys(currentData).length === 0)) {
+                if (!currentData || typeof currentData !== 'object' || Object.keys(currentData).length === 0) {
                     try {
                         const fallbackRes = await fetch('../data.json');
                         if (fallbackRes.ok) {
@@ -209,7 +209,7 @@ async function loadSection(id, label) {
 
             if (data.success) {
                 currentData = data.data;
-                if (!currentData || (typeof currentData === 'object' && Object.keys(currentData).length === 0)) {
+                if (!currentData || typeof currentData !== 'object' || Object.keys(currentData).length === 0) {
                     // Try to fetch fallback data from local data.json if KV is empty for this section
                     try {
                         const fallbackRes = await fetch('../data.json');
@@ -542,6 +542,9 @@ function buildFormEditor(data, path = []) {
 function updateDataByPath(path, value) {
     let target = currentData;
     for (let i = 0; i < path.length - 1; i++) {
+        if (!target[path[i]]) {
+             target[path[i]] = typeof path[i+1] === 'number' ? [] : {};
+        }
         target = target[path[i]];
     }
     target[path[path.length - 1]] = value;
