@@ -260,7 +260,13 @@ const friendlyLabels = {
     "subtitle": "Subtitle",
     "email": "Email Address",
     "phone": "Phone Number",
-    "address": "Physical Address"
+    "address": "Physical Address",
+    "primaryColor": "Headings and buttons colour",
+    "secondaryColor": "Bullets point color",
+    "accentColor": "Lines and footer Colour",
+    "textColor": "Navigation buttons colour",
+    "textLightColor": "Paragraphs color",
+    "bgColor": "Background color"
 };
 
 function getFriendlyLabel(key) {
@@ -934,13 +940,7 @@ function renderSettingsManager(container) {
 
         const themeForm = buildFormEditor(currentData, []);
 
-        themeForm.style.display = 'grid';
-        themeForm.style.gridTemplateColumns = 'repeat(auto-fill, minmax(250px, 1fr))';
-        themeForm.style.gap = '1.5rem';
-        themeForm.style.background = '#fafafa';
-        themeForm.style.padding = '1.5rem';
-        themeForm.style.borderRadius = '8px';
-        themeForm.style.border = '1px solid #eaeaea';
+        themeForm.classList.add('theme-settings-grid');
 
         themeWrapper.appendChild(themeForm);
 
