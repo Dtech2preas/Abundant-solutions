@@ -78,7 +78,7 @@ export default {
     }
 
     // --- Public API ---
-    const publicSections = ["home", "about", "solutions", "impact", "portfolio", "contact", "products", "news", "team", "clients", "gallery", "testimonials"];
+    const publicSections = ["home", "about", "solutions", "impact", "portfolio", "contact", "products", "news", "team", "clients", "gallery", "testimonials", "settings"];
     if (path.startsWith("/api/") && !path.startsWith("/api/admin")) {
       const route = path.replace("/api/", "");
       if (publicSections.includes(route)) {
