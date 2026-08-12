@@ -8,6 +8,8 @@
     --bg-color: #ffffff;
     --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --font-heading: 'Georgia', serif;
+    --font-size-base: 18px;
+    --font-size-heading: 32px;
 }
 
 /* Reset & Base Styles */
@@ -22,7 +24,7 @@ body {
     color: var(--text-color);
     background-color: var(--bg-color);
     line-height: 1.6;
-    font-size: 18px;
+    font-size: var(--font-size-base);
     display: flex;
     flex-direction: column;
     min-height: 100vh;

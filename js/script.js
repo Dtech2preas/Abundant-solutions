@@ -363,7 +363,7 @@ async function loadThemeSettings() {
 
         // Apply Font Sizes
         if (theme.fontSizeBase) {
-            document.body.style.fontSize = `${theme.fontSizeBase}px`;
+            root.style.setProperty('--font-size-base', `${theme.fontSizeBase}px`);
         }
         if (theme.fontSizeHeading) {
             root.style.setProperty('--font-size-heading', `${theme.fontSizeHeading}px`);
