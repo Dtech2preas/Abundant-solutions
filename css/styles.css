@@ -289,12 +289,13 @@ footer {
     nav ul {
         display: none;
         flex-direction: column;
+        gap: 0;
         position: absolute;
         top: 100%;
         left: 0;
         width: 100%;
         background-color: var(--bg-color);
-        padding: 1rem 0;
+        padding: 0.5rem 0;
         box-shadow: 0 5px 10px rgba(0,0,0,0.05);
     }
 
@@ -304,7 +305,7 @@ footer {
 
     nav ul li {
         text-align: center;
-        padding: 0.5rem 0;
+        padding: 0.3rem 0;
     }
 
     .mobile-nav-toggle {
