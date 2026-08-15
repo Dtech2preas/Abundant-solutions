@@ -5,6 +5,5 @@ download_images.sh
 server.log
 .gitignore
 .wranglerignore
-wrangler.jsonc
 .git
 .wrangler
