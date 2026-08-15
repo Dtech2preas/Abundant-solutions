@@ -32,30 +32,64 @@ document.addEventListener('DOMContentLoaded', () => {
 // Dynamic Content Fetching
 const WORKER_URL = "https://winter-cloud-04a2.dtech2services.workers.dev";
 
-async function fetchContent(pageName) {
+async function fetchContent(pageName, renderCallback) {
+    const cacheKey = `site:${pageName}`;
+    const cachedData = localStorage.getItem(cacheKey);
+
+    // 1. Immediately render cached data if available
+    if (cachedData && renderCallback) {
+        try {
+            renderCallback(JSON.parse(cachedData));
+        } catch (e) {
+            console.error("Failed to parse cached data", e);
+        }
+    }
+
+    let freshData = null;
+
+    // 2. Fetch fresh data from network
     try {
         const response = await fetch(`${WORKER_URL}/api/${pageName}`);
         if (response.ok) {
             const result = await response.json();
             if (result.success) {
-                return result.data;
+                freshData = result.data;
             }
         }
     } catch (e) {
         console.log("Failed to fetch from worker, falling back to local JSON data", e);
     }
 
-    try {
-        const fallbackResponse = await fetch('data.json');
-        if (fallbackResponse.ok) {
-            const data = await fallbackResponse.json();
-            return data[`site:${pageName}`];
+    if (!freshData) {
+        try {
+            const fallbackResponse = await fetch('data.json');
+            if (fallbackResponse.ok) {
+                const data = await fallbackResponse.json();
+                freshData = data[cacheKey];
+            }
+        } catch (e) {
+            console.error("Failed to load fallback data", e);
         }
-    } catch (e) {
-        console.error("Failed to load fallback data", e);
     }
 
-    return null;
+    // 3. Update cache and re-render if data is different
+    if (freshData) {
+        const freshDataStr = JSON.stringify(freshData);
+        if (freshDataStr !== cachedData) {
+            localStorage.setItem(cacheKey, freshDataStr);
+            if (renderCallback) {
+                renderCallback(freshData);
+            }
+        }
+        return freshData;
+    }
+
+    // Fallback if no fresh data and no cached data
+    if (!cachedData) {
+       return null;
+    }
+
+    return cachedData ? JSON.parse(cachedData) : null;
 }
 
 function renderHomeContent(data) {
@@ -297,36 +331,33 @@ function renderContactContent(data) {
     }
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
     // Load theme before rendering page specific content
-    await loadThemeSettings();
+    loadThemeSettings();
 
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 
     if (currentPage === 'index.html' || currentPage === '') {
-        const data = await fetchContent('home');
-        if (data) renderHomeContent(data);
+        fetchContent('home', renderHomeContent);
     } else if (currentPage === 'about.html') {
-        const data = await fetchContent('about');
-        if (data) renderAboutContent(data);
+        fetchContent('about', renderAboutContent);
     } else if (currentPage === 'solutions.html') {
-        const data = await fetchContent('solutions');
-        if (data) renderSolutionsContent(data);
+        fetchContent('solutions', renderSolutionsContent);
     } else if (currentPage === 'impact.html') {
-        const data = await fetchContent('impact');
-        if (data) renderImpactContent(data);
+        fetchContent('impact', renderImpactContent);
     } else if (currentPage === 'portfolio.html') {
-        const data = await fetchContent('portfolio');
-        if (data) renderPortfolioContent(data);
+        fetchContent('portfolio', renderPortfolioContent);
     } else if (currentPage === 'contact.html') {
-        const data = await fetchContent('contact');
-        if (data) renderContactContent(data);
+        fetchContent('contact', renderContactContent);
     }
 });
 
 // Load and Apply Theme Settings
-async function loadThemeSettings() {
-    const settings = await fetchContent('settings');
+function loadThemeSettings() {
+    fetchContent('settings', applyTheme);
+}
+
+function applyTheme(settings) {
     if (settings && settings.theme) {
         const root = document.documentElement;
         const theme = settings.theme;
