@@ -11,44 +11,64 @@ function generateSessionToken() {
   return crypto.randomUUID();
 }
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-};
+const ALLOWED_ORIGINS = [
+  "https://abundantsolutions.co.za",
+  "https://www.abundantsolutions.co.za",
+  // "http://localhost:8787", // Uncomment for local development
+  // "http://127.0.0.1:8787"
+];
 
-function jsonResponse(data, status = 200) {
+function getCorsHeaders(origin) {
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  };
+}
+
+function jsonResponse(data, status = 200, origin = null) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...corsHeaders }
+    headers: { "Content-Type": "application/json", ...getCorsHeaders(origin) }
   });
 }
 
 export default {
   async fetch(request, env) {
+    const origin = request.headers.get("Origin");
+
+    // Strict Origin Check
+    if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+      return new Response("Forbidden", { status: 403, headers: getCorsHeaders(origin) });
+    }
+
     const url = new URL(request.url);
     const path = url.pathname;
     const method = request.method;
 
     if (method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders });
+      return new Response(null, { headers: getCorsHeaders(origin) });
     }
+
+    // Wrap jsonResponse to automatically pass origin
+    const _jsonResponse = (data, status = 200) => jsonResponse(data, status, origin);
 
     // --- Authentication ---
     if (path === "/api/login" && method === "POST") {
       try {
         const { username, password } = await request.json();
         const usersStr = await env.ABUNDANT_KV.get("admin:users");
-        if (!usersStr) return jsonResponse({ success: false, error: "No users found" }, 401);
+        if (!usersStr) return _jsonResponse({ success: false, error: "No users found" }, 401);
 
         const usersData = JSON.parse(usersStr);
         const user = usersData.users.find(u => u.username === username);
 
-        if (!user) return jsonResponse({ success: false, error: "Invalid credentials" }, 401);
+        if (!user) return _jsonResponse({ success: false, error: "Invalid credentials" }, 401);
 
         const hashedPassword = await hashPassword(password);
         if (user.passwordHash !== hashedPassword) {
-          return jsonResponse({ success: false, error: "Invalid credentials" }, 401);
+          return _jsonResponse({ success: false, error: "Invalid credentials" }, 401);
         }
 
         const token = generateSessionToken();
@@ -62,9 +82,9 @@ export default {
 
         await env.ABUNDANT_KV.put(`session:${token}`, JSON.stringify(sessionData), { expirationTtl: 86400 });
 
-        return jsonResponse({ success: true, token, user: sessionData });
+        return _jsonResponse({ success: true, token, user: sessionData });
       } catch (e) {
-        return jsonResponse({ success: false, error: e.message }, 500);
+        return _jsonResponse({ success: false, error: e.message }, 500);
       }
     }
 
@@ -74,7 +94,7 @@ export default {
         const token = authHeader.split(" ")[1];
         await env.ABUNDANT_KV.delete(`session:${token}`);
       }
-      return jsonResponse({ success: true });
+      return _jsonResponse({ success: true });
     }
 
     // --- Public API ---
@@ -85,10 +105,10 @@ export default {
         if (method === "GET") {
           try {
             const dataStr = await env.ABUNDANT_KV.get(`site:${route}`);
-            if (!dataStr) return jsonResponse({ success: false, error: "Record not found" }, 404);
-            return jsonResponse({ success: true, data: JSON.parse(dataStr) });
+            if (!dataStr) return _jsonResponse({ success: false, error: "Record not found" }, 404);
+            return _jsonResponse({ success: true, data: JSON.parse(dataStr) });
           } catch (e) {
-            return jsonResponse({ success: false, error: "Internal Server Error" }, 500);
+            return _jsonResponse({ success: false, error: "Internal Server Error" }, 500);
           }
         }
       }
@@ -99,17 +119,17 @@ export default {
       // Middleware: Check Session
       const authHeader = request.headers.get("Authorization");
       if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return jsonResponse({ success: false, error: "Unauthorized" }, 401);
+        return _jsonResponse({ success: false, error: "Unauthorized" }, 401);
       }
       const token = authHeader.split(" ")[1];
       const sessionStr = await env.ABUNDANT_KV.get(`session:${token}`);
       if (!sessionStr) {
-        return jsonResponse({ success: false, error: "Unauthorized or session expired" }, 401);
+        return _jsonResponse({ success: false, error: "Unauthorized or session expired" }, 401);
       }
       const session = JSON.parse(sessionStr);
 
       if (path === "/api/admin/me" && method === "GET") {
-        return jsonResponse({ success: true, user: session });
+        return _jsonResponse({ success: true, user: session });
       }
 
       // Enforce Server-Side RBAC
@@ -121,7 +141,7 @@ export default {
       };
 
       if (requiresFullAccess(path, method) && !session.permissions?.fullAccess) {
-          return jsonResponse({ success: false, error: "Forbidden: Full Access required" }, 403);
+          return _jsonResponse({ success: false, error: "Forbidden: Full Access required" }, 403);
       }
 
       // Enforce publish restrictions
@@ -131,22 +151,22 @@ export default {
               // Check granular permissions for publish
               const section = bodyClone.section;
               if (!session.permissions?.[section]?.publish) {
-                  return jsonResponse({ success: false, error: "Forbidden: You do not have permission to publish changes directly. Save as draft instead." }, 403);
+                  return _jsonResponse({ success: false, error: "Forbidden: You do not have permission to publish changes directly. Save as draft instead." }, 403);
               }
           }
       }
 
       if (path === "/api/admin/content" && method === "GET") {
          const section = url.searchParams.get("section");
-         if (!section) return jsonResponse({ success: false, error: "Missing section" }, 400);
+         if (!section) return _jsonResponse({ success: false, error: "Missing section" }, 400);
          const dataStr = await env.ABUNDANT_KV.get(`site:${section}`);
-         return jsonResponse({ success: true, data: dataStr ? JSON.parse(dataStr) : {} });
+         return _jsonResponse({ success: true, data: dataStr ? JSON.parse(dataStr) : {} });
       }
 
       if (path === "/api/admin/content" && method === "POST") {
          try {
            const { section, data, status } = await request.json(); // status: 'draft' or 'publish'
-           if (!section || !data) return jsonResponse({ success: false, error: "Missing section or data" }, 400);
+           if (!section || !data) return _jsonResponse({ success: false, error: "Missing section or data" }, 400);
 
            if (status === 'draft') {
              // Save to drafts
@@ -162,20 +182,20 @@ export default {
                status: 'pending'
              });
              await env.ABUNDANT_KV.put("site:drafts", JSON.stringify(drafts));
-             return jsonResponse({ success: true, message: "Draft submitted for review" });
+             return _jsonResponse({ success: true, message: "Draft submitted for review" });
            } else {
              // Save directly to live site
              await env.ABUNDANT_KV.put(`site:${section}`, JSON.stringify(data));
-             return jsonResponse({ success: true, message: "Changes published directly" });
+             return _jsonResponse({ success: true, message: "Changes published directly" });
            }
          } catch (e) {
-           return jsonResponse({ success: false, error: e.message }, 500);
+           return _jsonResponse({ success: false, error: e.message }, 500);
          }
       }
 
       if (path === "/api/admin/drafts" && method === "GET") {
         const draftsStr = await env.ABUNDANT_KV.get("site:drafts");
-        return jsonResponse({ success: true, data: draftsStr ? JSON.parse(draftsStr) : { items: [] } });
+        return _jsonResponse({ success: true, data: draftsStr ? JSON.parse(draftsStr) : { items: [] } });
       }
 
       if (path === "/api/admin/drafts/action" && method === "POST") {
@@ -184,7 +204,7 @@ export default {
           const draftsStr = await env.ABUNDANT_KV.get("site:drafts");
           let drafts = draftsStr ? JSON.parse(draftsStr) : { items: [] };
           const draftIndex = drafts.items.findIndex(d => d.id === draftId);
-          if (draftIndex === -1) return jsonResponse({ success: false, error: "Draft not found" }, 404);
+          if (draftIndex === -1) return _jsonResponse({ success: false, error: "Draft not found" }, 404);
 
           const draft = drafts.items[draftIndex];
 
@@ -192,20 +212,20 @@ export default {
              await env.ABUNDANT_KV.put(`site:${draft.section}`, JSON.stringify(draft.data));
              drafts.items.splice(draftIndex, 1);
              await env.ABUNDANT_KV.put("site:drafts", JSON.stringify(drafts));
-             return jsonResponse({ success: true, message: "Draft approved and published" });
+             return _jsonResponse({ success: true, message: "Draft approved and published" });
           } else if (action === 'reject') {
              drafts.items.splice(draftIndex, 1);
              await env.ABUNDANT_KV.put("site:drafts", JSON.stringify(drafts));
-             return jsonResponse({ success: true, message: "Draft rejected" });
+             return _jsonResponse({ success: true, message: "Draft rejected" });
           }
         } catch (e) {
-           return jsonResponse({ success: false, error: e.message }, 500);
+           return _jsonResponse({ success: false, error: e.message }, 500);
         }
       }
 
       if (path === "/api/admin/trash" && method === "GET") {
         const trashStr = await env.ABUNDANT_KV.get("site:trash");
-        return jsonResponse({ success: true, data: trashStr ? JSON.parse(trashStr) : { items: [] } });
+        return _jsonResponse({ success: true, data: trashStr ? JSON.parse(trashStr) : { items: [] } });
       }
 
       if (path === "/api/admin/trash/add" && method === "POST") {
@@ -222,9 +242,9 @@ export default {
              timestamp: Date.now()
            });
            await env.ABUNDANT_KV.put("site:trash", JSON.stringify(trash));
-           return jsonResponse({ success: true });
+           return _jsonResponse({ success: true });
          } catch (e) {
-           return jsonResponse({ success: false, error: e.message }, 500);
+           return _jsonResponse({ success: false, error: e.message }, 500);
          }
       }
 
@@ -235,7 +255,7 @@ export default {
            let trash = trashStr ? JSON.parse(trashStr) : { items: [] };
 
            const trashIndex = trash.items.findIndex(t => t.id === trashId);
-           if (trashIndex === -1) return jsonResponse({ success: false, error: "Trash item not found" }, 404);
+           if (trashIndex === -1) return _jsonResponse({ success: false, error: "Trash item not found" }, 404);
 
            const item = trash.items[trashIndex];
 
@@ -278,9 +298,9 @@ export default {
            trash.items.splice(trashIndex, 1);
            await env.ABUNDANT_KV.put("site:trash", JSON.stringify(trash));
 
-           return jsonResponse({ success: true });
+           return _jsonResponse({ success: true });
          } catch (e) {
-           return jsonResponse({ success: false, error: e.message }, 500);
+           return _jsonResponse({ success: false, error: e.message }, 500);
          }
       }
 
@@ -291,15 +311,15 @@ export default {
            let trash = trashStr ? JSON.parse(trashStr) : { items: [] };
 
            const trashIndex = trash.items.findIndex(t => t.id === trashId);
-           if (trashIndex === -1) return jsonResponse({ success: false, error: "Trash item not found" }, 404);
+           if (trashIndex === -1) return _jsonResponse({ success: false, error: "Trash item not found" }, 404);
 
            // Remove permanently
            trash.items.splice(trashIndex, 1);
            await env.ABUNDANT_KV.put("site:trash", JSON.stringify(trash));
 
-           return jsonResponse({ success: true, message: "Item permanently deleted" });
+           return _jsonResponse({ success: true, message: "Item permanently deleted" });
          } catch (e) {
-           return jsonResponse({ success: false, error: e.message }, 500);
+           return _jsonResponse({ success: false, error: e.message }, 500);
          }
       }
 
@@ -315,9 +335,9 @@ export default {
              await env.ABUNDANT_KV.put(key, JSON.stringify(value));
            }
 
-           return jsonResponse({ success: true, message: "Migration completed successfully." });
+           return _jsonResponse({ success: true, message: "Migration completed successfully." });
          } catch (e) {
-           return jsonResponse({ success: false, error: e.message }, 500);
+           return _jsonResponse({ success: false, error: e.message }, 500);
          }
       }
 
@@ -326,7 +346,7 @@ export default {
         const usersData = usersStr ? JSON.parse(usersStr) : { users: [] };
         // Don't return password hashes
         usersData.users.forEach(u => delete u.passwordHash);
-        return jsonResponse({ success: true, data: usersData });
+        return _jsonResponse({ success: true, data: usersData });
       }
 
       if (path === "/api/admin/users" && method === "POST") {
@@ -356,9 +376,9 @@ export default {
            }
 
            await env.ABUNDANT_KV.put("admin:users", JSON.stringify(usersData));
-           return jsonResponse({ success: true });
+           return _jsonResponse({ success: true });
          } catch (e) {
-           return jsonResponse({ success: false, error: e.message }, 500);
+           return _jsonResponse({ success: false, error: e.message }, 500);
          }
       }
 
@@ -367,7 +387,7 @@ export default {
         try {
           const formData = await request.formData();
           const imageFile = formData.get("image");
-          if (!imageFile) return jsonResponse({ success: false, error: "No image provided" }, 400);
+          if (!imageFile) return _jsonResponse({ success: false, error: "No image provided" }, 400);
 
           const imgbbFormData = new FormData();
           imgbbFormData.append("image", imageFile);
@@ -379,16 +399,16 @@ export default {
 
           const imgbbData = await imgbbRes.json();
           if (imgbbData.success) {
-            return jsonResponse({ success: true, url: imgbbData.data.url });
+            return _jsonResponse({ success: true, url: imgbbData.data.url });
           } else {
-            return jsonResponse({ success: false, error: "ImgBB upload failed" }, 500);
+            return _jsonResponse({ success: false, error: "ImgBB upload failed" }, 500);
           }
         } catch (e) {
-          return jsonResponse({ success: false, error: e.message }, 500);
+          return _jsonResponse({ success: false, error: e.message }, 500);
         }
       }
     }
 
-    return jsonResponse({ success: false, error: "Not found" }, 404);
+    return _jsonResponse({ success: false, error: "Not found" }, 404);
   }
 };
