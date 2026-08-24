@@ -57,6 +57,10 @@ export default {
     // Wrap jsonResponse to automatically pass origin
     const _jsonResponse = (data, status = 200) => jsonResponse(data, status, origin);
 
+    if (!env || !env.ABUNDANT_KV) {
+      return _jsonResponse({ success: false, error: "Database not configured (ABUNDANT_KV binding missing)" }, 500);
+    }
+
     // --- Authentication ---
     if (path === "/api/login" && method === "POST") {
       try {
