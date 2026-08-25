@@ -201,7 +201,7 @@ function renderSolutionsContent(data) {
             const style = isLast ? ' grid-column: 1 / -1; text-align: center;' : '';
             phtml += `
                 <div class="solution-item flow-content" style="margin-bottom: 0;${style}">
-                    <h3 style="margin-bottom: 0.5rem;">${s.number} — ${s.title}</h3>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">${s.number} — ${s.title}</h3>
                     <p style="margin-bottom: 0;">${s.description}</p>
                 </div>
             `;
