@@ -4,3 +4,4 @@ worker.js
 *.log
 .git/
 .github/
+engine/
