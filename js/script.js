@@ -393,11 +393,14 @@ function applyTheme(settings) {
         applyFont(theme.fontHeading, '--font-heading');
 
         // Apply Font Sizes
-        if (theme.fontSizeBase) {
-            root.style.setProperty('--font-size-base', `${theme.fontSizeBase}px`);
+        if (theme.fontSizeParagraph) {
+            root.style.setProperty('--font-size-base', `${theme.fontSizeParagraph}px`);
         }
         if (theme.fontSizeHeading) {
             root.style.setProperty('--font-size-heading', `${theme.fontSizeHeading}px`);
+        }
+        if (theme.fontSizeButton) {
+            root.style.setProperty('--font-size-button', `${theme.fontSizeButton}px`);
         }
     }
 }
