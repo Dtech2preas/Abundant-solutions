@@ -1,6 +1,6 @@
 const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:8787/api'
-    : 'https://winter-cloud-04a2.dtech2services.workers.dev/api';
+    : 'https://sweet-cloud-2579.yolomthi.workers.dev/api';
 
 let session = null;
 let currentSection = null;
