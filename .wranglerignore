@@ -8,3 +8,4 @@ server.log
 wrangler.jsonc
 .git
 .wrangler
+verify.py
