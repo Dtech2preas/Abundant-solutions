@@ -10,6 +10,7 @@
     --font-heading: 'Georgia', serif;
     --font-size-base: 18px;
     --font-size-heading: 32px;
+    --font-size-button: 16px;
 }
 
 /* Reset & Base Styles */
@@ -190,6 +191,7 @@ footer {
     text-transform: uppercase;
     letter-spacing: 1px;
     font-weight: bold;
+    font-size: var(--font-size-button);
     transition: background-color 0.3s ease;
 }
 
