@@ -45,12 +45,16 @@
     </footer>
 
     <script src="js/main.js"></script>
+    <script src="js/script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-                    ? '/api'
-                    : 'https://winter-cloud-04a2.dtech2services.workers.dev/api';
+                // NOTE: We rely on WORKER_URL which should be defined in js/script.js
+                // If it isn't defined, we will throw an error to fail fast instead of falling back to a hardcoded URL.
+                if (typeof WORKER_URL === 'undefined') {
+                    throw new Error('WORKER_URL is not defined. Ensure js/script.js is loaded.');
+                }
+                const API_URL = `${WORKER_URL}/api`;
 
                 const res = await fetch(`${API_URL}/clients`);
                 if (res.ok) {
