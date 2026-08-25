@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Engine</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="images/logo.jpg" alt="Logo" style="height: 80px; width: auto;"></a>
+            <button class="mobile-nav-toggle" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="solutions.html">Solutions</a></li>
+                    <li><a href="impact.html">Impact</a></li>
+                    <li><a href="portfolio.html">Portfolio</a></li>
+                    <li><a href="news.html">News</a></li>
+                    <li><a href="products.html" class="active">Products</a></li>
+                    <li><a href="team.html">Team</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header text-center padding-y">
+            <h1 id="products-header-title" class="fade-in">Our Products</h1>
+        </section>
+
+        <section class="products-section container padding-y">
+            <div id="products-list" class="grid-layout fade-in" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <!-- Products will be injected here via API -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; Engine. All rights reserved.</p>
+            <div class="social-links" style="
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 10px 16px;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 0 15px;
+            ">
+                <a href="#">LinkedIn</a>
+                <a href="#">TikTok</a>
+                <a href="#">Youtube</a>
+                <a href="#">X</a>
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const data = await fetchContent('products');
+                if (data) {
+                    document.getElementById('products-header-title').textContent = data.header.title;
+
+                    const list = document.getElementById('products-list');
+                    if (data.items && data.items.length > 0) {
+                        data.items.forEach(prod => {
+                            const div = document.createElement('div');
+                            div.className = 'card fade-in';
+                            div.innerHTML = `
+                                <img src="${prod.image}" alt="${prod.name}" style="width:100%; height:auto; border-radius:8px;">
+                                <h3>${prod.name}</h3>
+                                <p>${prod.description}</p>
+                                <p><strong>Price:</strong> ${prod.priceType === 'free' ? 'Free' : (prod.priceType === 'hourly' ? 'R' + prod.price + '/hr' : 'R' + prod.price)}</p>
+                                <a href="https://wa.me/27634847702?text=Hi, I am interested in ${encodeURIComponent(prod.name)}" target="_blank" class="btn btn-primary" style="display:inline-block; margin-top:10px;">Inquire via WhatsApp</a>
+                            `;
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.innerHTML = '<p>No products available at the moment.</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching products:', error);
+                document.getElementById('products-list').innerHTML = '<p>Failed to load products.</p>';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News - Engine</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="images/logo.jpg" alt="Logo" style="height: 80px; width: auto;"></a>
+            <button class="mobile-nav-toggle" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="solutions.html">Solutions</a></li>
+                    <li><a href="impact.html">Impact</a></li>
+                    <li><a href="portfolio.html">Portfolio</a></li>
+                    <li><a href="news.html" class="active">News</a></li>
+                    <li><a href="products.html">Products</a></li>
+                    <li><a href="team.html">Team</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header text-center padding-y">
+            <h1 id="news-header-title" class="fade-in">News & Specials</h1>
+        </section>
+
+        <section class="news-section container padding-y">
+            <div id="news-list" class="grid-layout fade-in" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                <!-- News will be injected here via API -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; Engine. All rights reserved.</p>
+            <div class="social-links" style="
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 10px 16px;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 0 15px;
+            ">
+                <a href="#">LinkedIn</a>
+                <a href="#">TikTok</a>
+                <a href="#">Youtube</a>
+                <a href="#">X</a>
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const data = await fetchContent('news');
+                if (data) {
+                    document.getElementById('news-header-title').textContent = data.header.title;
+
+                    const list = document.getElementById('news-list');
+                    if (data.items && data.items.length > 0) {
+                        data.items.forEach(news => {
+                            const div = document.createElement('div');
+                            div.className = 'card fade-in';
+                            let galleryHTML = '';
+                            if (news.gallery && news.gallery.length > 0) {
+                                galleryHTML = '<div class="gallery-slider" style="display: flex; overflow-x: auto; gap: 0.5rem; margin-top: 1rem; padding-bottom: 0.5rem;">';
+                                news.gallery.forEach(g => {
+                                    if (g.image) {
+                                        galleryHTML += `<img src="${g.image}" alt="News image" style="height: 150px; width: auto; border-radius: 4px; flex-shrink: 0;">`;
+                                    }
+                                });
+                                galleryHTML += '</div>';
+                            }
+
+                            div.innerHTML = `
+                                <h3>${news.title}</h3>
+                                <p><em>${news.date}</em></p>
+                                <p>${news.content}</p>
+                                ${galleryHTML}
+                            `;
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.innerHTML = '<p>No news available at the moment.</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching news:', error);
+                document.getElementById('news-list').innerHTML = '<p>Failed to load news.</p>';
+            }
+        });
+    </script>
+</body>
+</html>

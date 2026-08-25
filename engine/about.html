@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Engine</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .founder-section {
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            align-items: center;
+            margin-bottom: 5rem;
+        }
+        @media (min-width: 768px) {
+            .founder-section {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+        }
+        .founder-image {
+            flex: 1;
+            max-width: 400px;
+        }
+        .founder-image img {
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        .founder-text {
+            flex: 2;
+        }
+        .mission-vision {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            margin-top: 4rem;
+            padding-top: 4rem;
+            border-top: 1px solid var(--accent-color);
+        }
+        @media (min-width: 768px) {
+            .mission-vision {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="images/logo.jpg" alt="Logo" style="height: 80px; width: auto;"></a>
+            <button class="mobile-nav-toggle" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html" class="active">About</a></li>
+                    <li><a href="solutions.html">Solutions</a></li>
+                    <li><a href="impact.html">Impact</a></li>
+                    <li><a href="portfolio.html">Portfolio</a></li>
+                    <li><a href="news.html">News</a></li>
+                    <li><a href="products.html">Products</a></li>
+                    <li><a href="team.html">Team</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="flow-content" style="text-align: center; margin-bottom: 4rem;" id="about-header"></div>
+        <section class="flow-content" id="about-story"></section>
+        <section class="founder-section" id="about-founder"></section>
+        <section class="flow-content" id="about-more-than-agency"></section>
+        <div style="margin-bottom: 2rem;">
+            <h2 style="font-size: calc(var(--font-size-heading) * 1.25); text-align: center; border-bottom: none;">What We Stand For</h2>
+        </div>
+        <section class="mission-vision" id="about-mission-vision" style="margin-top: 0; padding-top: 0; border-top: none;"></section>
+        <section class="flow-content" id="about-core-values"></section>
+        <section class="flow-content" id="about-why-us"></section>
+        <section class="flow-content" id="about-partnerships"></section>
+        <section class="flow-content" style="text-align: center; margin-top: 4rem;" id="about-cta"></section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>© Engine. All rights reserved.</p>
+            <div class="social-links" style="
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 10px 16px;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 0 15px;
+            ">
+                <a href="#">LinkedIn</a>
+                <a href="#">TikTok</a>
+                <a href="#">Youtube</a>
+                <a href="#">X</a>
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+            </div>
+        </div>
+    </footer>
+    <script src="js/script.js"></script>
+</body>
+</html>
