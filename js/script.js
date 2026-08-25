@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Dynamic Content Fetching
-const WORKER_URL = "https://winter-cloud-04a2.dtech2services.workers.dev";
+const WORKER_URL = "https://sweet-cloud-2579.yolomthi.workers.dev";
 
 async function fetchContent(pageName, renderCallback) {
     const cacheKey = `site:${pageName}`;
