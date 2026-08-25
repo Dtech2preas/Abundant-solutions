@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team - Engine</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="images/logo.jpg" alt="Logo" style="height: 80px; width: auto;"></a>
+            <button class="mobile-nav-toggle" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="solutions.html">Solutions</a></li>
+                    <li><a href="impact.html">Impact</a></li>
+                    <li><a href="portfolio.html">Portfolio</a></li>
+                    <li><a href="news.html">News</a></li>
+                    <li><a href="products.html">Products</a></li>
+                    <li><a href="team.html" class="active">Team</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header text-center padding-y">
+            <h1 id="team-header-title" class="fade-in">Our Team</h1>
+        </section>
+
+        <section class="team-section container padding-y">
+            <div id="team-list" class="grid-layout fade-in" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; Engine. All rights reserved.</p>
+            <div class="social-links" style="
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 10px 16px;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 0 15px;
+            ">
+                <a href="#">LinkedIn</a>
+                <a href="#">TikTok</a>
+                <a href="#">Youtube</a>
+                <a href="#">X</a>
+                <a href="#">Instagram</a>
+                <a href="#">Facebook</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const data = await fetchContent('team');
+                if (data) {
+                    document.getElementById('team-header-title').textContent = data.header.title;
+
+                    const list = document.getElementById('team-list');
+                    if (data.items && data.items.length > 0) {
+                        data.items.forEach(member => {
+                            const div = document.createElement('div');
+                            div.className = 'card fade-in text-center';
+                            div.innerHTML = `
+                                <img src="${member.image}" alt="${member.name}" style="width:150px; height:150px; border-radius:50%; object-fit:cover; margin:0 auto 1rem;">
+                                <h3>${member.name}</h3>
+                                <p><strong>${member.role}</strong></p>
+                                <p>${member.bio}</p>
+                            `;
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.innerHTML = '<p>No team members listed yet.</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching team:', error);
+                document.getElementById('team-list').innerHTML = '<p>Failed to load team.</p>';
+            }
+        });
+    </script>
+</body>
+</html>
