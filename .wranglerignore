@@ -9,3 +9,4 @@ wrangler.jsonc
 .git
 .wrangler
 verify.py
+package-lock.json
