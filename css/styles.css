@@ -115,6 +115,11 @@ header {
     letter-spacing: 1px;
 }
 
+.logo img {
+    height: 80px;
+    width: auto;
+}
+
 nav ul {
     list-style: none;
     display: flex;
@@ -200,6 +205,13 @@ footer {
     color: var(--text-color);
 }
 
+/* Listing Cards */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 2rem;
+}
+
 /* Carousel Gallery */
 .carousel-gallery {
     display: flex;
@@ -283,9 +295,14 @@ footer {
     color: var(--primary-color);
 }
 
-@media (max-width: 768px) {
+/* Switch to the compact header before the full navigation runs out of room. */
+@media (max-width: 70rem) {
     header {
-        padding: 1rem 1rem;
+        padding: 0.5rem 1rem;
+    }
+
+    .logo img {
+        height: 52px;
     }
 
     nav ul {
@@ -296,6 +313,8 @@ footer {
         top: 100%;
         left: 0;
         width: 100%;
+        max-height: calc(100dvh - 4.5rem);
+        overflow-y: auto;
         background-color: var(--bg-color);
         padding: 0.5rem 0;
         box-shadow: 0 5px 10px rgba(0,0,0,0.05);
@@ -312,13 +331,44 @@ footer {
 
     .mobile-nav-toggle {
         display: block;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 768px) {
+    main {
+        padding: 1.5rem 1rem 2.5rem;
     }
 
-    .hero {
-        padding: 3rem 0;
+    #home-hero {
+        padding: 1.5rem 0 0;
     }
 
-    .hero h1 {
-        font-size: calc(var(--font-size-heading) * 1.25);
+    #home-hero h1 {
+        font-size: clamp(var(--font-size-heading), 5vw, calc(var(--font-size-heading) * 1.125));
+    }
+
+    #home-hero p {
+        font-size: 1em;
+        margin-bottom: 1.25rem;
+    }
+
+    .home-page .unboxed-grid {
+        gap: 1.25rem;
+        margin-top: 2.5rem;
+    }
+
+    .home-page .unboxed-grid .flow-content,
+    .home-page .unboxed-grid .flow-content > :last-child {
+        margin-bottom: 0;
+    }
+
+    .home-page .unboxed-grid p {
+        font-size: 1em;
+    }
+
+    .card-grid {
+        gap: 1.5rem;
     }
 }
