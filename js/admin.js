@@ -9,7 +9,7 @@ let currentData = null;
 const SECTIONS = [
     { id: 'home', label: 'Home Page' },
     { id: 'about', label: 'About Us' },
-    { id: 'solutions', label: 'Solutions/Services' },
+    { id: 'solutions', label: 'Services Catalogue' },
     { id: 'impact', label: 'Impact' },
     { id: 'portfolio', label: 'Portfolio' },
     { id: 'products', label: 'Products' },
@@ -204,10 +204,23 @@ async function loadSection(id, label) {
             renderSettingsManager(container);
         } else {
             // Standard Content
-            const res = await fetchWithAuth(`${API_URL}/admin/content?section=${id}`);
+            const [res, servicesDefaults] = await Promise.all([
+                fetchWithAuth(`${API_URL}/admin/content?section=${id}`),
+                id === 'solutions' ? loadServicesDefaults() : null
+            ]);
             const data = await res.json();
+            if (currentSection !== id) return;
 
             if (data.success) {
+                if (id === 'solutions') {
+                    if (!servicesDefaults?.catalogue && !data.data?.catalogue) {
+                        container.textContent = 'Could not load the services catalogue. Reload the page and try again.';
+                        return;
+                    }
+                    currentData = mergeServicesContent(data.data, servicesDefaults);
+                    renderContentEditor(id, container);
+                    return;
+                }
                 currentData = data.data;
                 if (!currentData || typeof currentData !== 'object' || Object.keys(currentData).length === 0) {
                     // Try to fetch fallback data from local data.json if KV is empty for this section
@@ -232,11 +245,12 @@ async function loadSection(id, label) {
             }
         }
     } catch (e) {
+        if (currentSection !== id) return;
         container.innerHTML = `<p class="error-message">Failed to load content.</p>`;
         console.error(e);
 
         // As a last resort fallback, still try to render empty editor
-        if (id !== 'users' && id !== 'drafts' && id !== 'trash') {
+        if (id !== 'users' && id !== 'drafts' && id !== 'trash' && id !== 'solutions') {
             try {
                 currentData = {};
                 renderContentEditor(id, container);
@@ -274,6 +288,24 @@ function getFriendlyLabel(key) {
     return friendlyLabels[key] || key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1');
 }
 
+const servicesLabels = {
+    catalogue: 'Catalogue pages and categories',
+    hero: 'Catalogue introduction',
+    websites: 'Websites & hosting',
+    businessTools: 'Business tools',
+    nonprofits: 'Nonprofit packages',
+    businessServices: 'Brand & business services navigation and pricing note',
+    callToAction: 'Consultation call to action',
+    header: 'Brand & business services heading',
+    services: 'Brand & business service cards',
+    price: 'Display price (e.g. R 500 or Contact for pricing)',
+    priceNote: 'Price note (e.g. once-off)',
+    priceLink: 'Price link (optional)',
+    turnaround: 'Turnaround time',
+    hosting: 'Hosting cost or note',
+    menuLabel: 'Jump button label'
+};
+
 // Recursive function to build UI forms from JSON
 function buildFormEditor(data, path = []) {
     if (data === undefined || data === null) {
@@ -281,6 +313,8 @@ function buildFormEditor(data, path = []) {
     }
 
     const wrapper = document.createElement('div');
+    const editingServices = currentSection === 'solutions';
+    const keyAtPath = path[path.length - 1];
 
     if (typeof data === 'string' || typeof data === 'number') {
         const group = document.createElement('div');
@@ -289,12 +323,14 @@ function buildFormEditor(data, path = []) {
         const pathKey = path.length > 0 ? String(path[path.length - 1]) : 'Value';
         const pathKeyLower = pathKey.toLowerCase();
 
-        const isImage = typeof data === 'string' && (data.match(/\.(jpeg|jpg|gif|png)$/i) || data.includes('imgur.com') || data.includes('imgbb.com') || (pathKeyLower.includes('image') && !pathKeyLower.includes('alt')));
-        const isColor = typeof data === 'string' && (pathKeyLower.includes('color') || data.startsWith('#'));
-        const isFontFamily = pathKeyLower.includes('font') && !pathKeyLower.includes('size');
-        const isFontSize = pathKeyLower.includes('fontsize') || pathKeyLower.includes('size');
+        const isImage = !editingServices && typeof data === 'string' && (data.match(/\.(jpeg|jpg|gif|png)$/i) || data.includes('imgur.com') || data.includes('imgbb.com') || (pathKeyLower.includes('image') && !pathKeyLower.includes('alt')));
+        const isColor = !editingServices && typeof data === 'string' && (pathKeyLower.includes('color') || data.startsWith('#'));
+        const isFontFamily = !editingServices && pathKeyLower.includes('font') && !pathKeyLower.includes('size');
+        const isFontSize = !editingServices && pathKeyLower.includes('size');
 
-        const labelText = getFriendlyLabel(pathKey);
+        const labelText = editingServices && path[path.length - 2] === 'items'
+            ? `Feature ${keyAtPath + 1}`
+            : (editingServices && servicesLabels[pathKey]) || getFriendlyLabel(pathKey);
 
         if (isImage) {
             const label = document.createElement('label');
@@ -440,17 +476,34 @@ function buildFormEditor(data, path = []) {
             group.appendChild(label);
             group.appendChild(input);
         }
+        if (editingServices) {
+            const label = group.querySelector('label');
+            const field = group.querySelector('input, textarea');
+            field.id = `service-field-${path.join('-')}`;
+            label.htmlFor = field.id;
+            field.oninput = field.onchange;
+        }
         wrapper.appendChild(group);
 
     } else if (Array.isArray(data)) {
+        const isServiceList = editingServices && keyAtPath === 'services';
+        const isFeatureList = editingServices && keyAtPath === 'items';
+        const isProcessList = editingServices && keyAtPath === 'steps';
+        if (isServiceList || isFeatureList || isProcessList) {
+            wrapper.className = 'service-editor-list';
+            const heading = document.createElement('h4');
+            heading.textContent = isFeatureList ? 'Included features' : isProcessList ? 'Process steps' : path.length === 1 ? servicesLabels.services : 'Service cards';
+            wrapper.appendChild(heading);
+        }
         // Repeatable List
         data.forEach((item, index) => {
-            const itemBox = document.createElement('div');
+            const itemPath = [...path, index];
+            const itemBox = document.createElement(isServiceList ? 'details' : 'div');
             itemBox.className = 'repeatable-item';
 
             const removeBtn = document.createElement('button');
             removeBtn.className = 'remove-item-btn';
-            removeBtn.textContent = 'Remove';
+            removeBtn.textContent = isServiceList ? 'Remove service' : 'Remove';
             removeBtn.onclick = async () => {
                 const deletedItem = data[index];
 
@@ -461,7 +514,7 @@ function buildFormEditor(data, path = []) {
                         body: JSON.stringify({
                             section: currentSection,
                             itemData: deletedItem,
-                            path: [...path, index]
+                            path: itemPath
                         })
                     });
                 } catch (e) {
@@ -471,19 +524,36 @@ function buildFormEditor(data, path = []) {
                 data.splice(index, 1);
                 renderContentEditor(currentSection, document.getElementById('admin-content-area')); // re-render
             };
-            itemBox.appendChild(removeBtn);
-
-            itemBox.appendChild(buildFormEditor(item, [...path, index]));
+            const fields = buildFormEditor(item, itemPath);
+            if (isServiceList) {
+                itemBox.classList.add('service-editor-card');
+                itemBox.id = `service-editor-${itemPath.join('-')}`;
+                const summary = document.createElement('summary');
+                summary.textContent = item.title || 'Untitled service';
+                fields.classList.add('service-editor-fields');
+                fields.querySelector(`#service-field-${itemPath.join('-')}-title`).addEventListener('input', event => {
+                    summary.textContent = event.target.value || 'Untitled service';
+                });
+                itemBox.append(summary, fields, removeBtn);
+            } else {
+                itemBox.append(removeBtn, fields);
+            }
             wrapper.appendChild(itemBox);
         });
 
         const addBtn = document.createElement('button');
         addBtn.className = 'btn btn-secondary';
-        addBtn.textContent = '+ Add Item';
+        addBtn.textContent = isServiceList ? '+ Add service' : isFeatureList ? '+ Add feature' : isProcessList ? '+ Add step' : '+ Add Item';
         addBtn.style.marginTop = '0.5rem';
         addBtn.onclick = () => {
             let newItem = {};
-            if (data.length > 0) {
+            if (isServiceList) {
+                newItem = newService();
+            } else if (isFeatureList) {
+                newItem = '';
+            } else if (isProcessList) {
+                newItem = { number: '', title: '', description: '' };
+            } else if (data.length > 0) {
                 newItem = JSON.parse(JSON.stringify(data[0]));
                 const clearVals = (obj) => {
                     for (let k in obj) {
@@ -497,7 +567,13 @@ function buildFormEditor(data, path = []) {
                 newItem = "";
             }
             data.push(newItem);
-            renderContentEditor(currentSection, document.getElementById('admin-content-area'));
+            const container = document.getElementById('admin-content-area');
+            renderContentEditor(currentSection, container);
+            if (isServiceList) {
+                const card = document.getElementById(`service-editor-${[...path, data.length - 1].join('-')}`);
+                card.open = true;
+                card.querySelector('input')?.focus();
+            }
         };
         wrapper.appendChild(addBtn);
 
@@ -519,7 +595,7 @@ function buildFormEditor(data, path = []) {
                      // It's a nested object (e.g. 'header' or 'theme' inside settings).
                      // Add a small section title.
                      const sectionTitle = document.createElement('h4');
-                     sectionTitle.textContent = getFriendlyLabel(key);
+                     sectionTitle.textContent = (editingServices && servicesLabels[key]) || getFriendlyLabel(key);
                      sectionTitle.style.gridColumn = '1 / -1'; // Span full width if in a grid
                      sectionTitle.style.marginTop = '1rem';
                      sectionTitle.style.marginBottom = '0.5rem';
@@ -557,6 +633,9 @@ function updateDataByPath(path, value) {
 }
 
 function renderContentEditor(id, container) {
+    const openServices = id === 'solutions'
+        ? [...container.querySelectorAll('.service-editor-card[open]')].map(card => card.id)
+        : [];
     container.innerHTML = '';
 
     const formContainer = document.createElement('div');
@@ -583,6 +662,10 @@ function renderContentEditor(id, container) {
 
     container.appendChild(formContainer);
     container.appendChild(actionBar);
+    for (const cardId of openServices) {
+        const card = document.getElementById(cardId);
+        if (card) card.open = true;
+    }
 }
 
 async function uploadImage(file) {

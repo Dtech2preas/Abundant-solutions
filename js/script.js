@@ -36,14 +36,17 @@ document.addEventListener('DOMContentLoaded', () => {
 // Dynamic Content Fetching
 const WORKER_URL = "https://sweet-cloud-2579.yolomthi.workers.dev";
 
-async function fetchContent(pageName, renderCallback) {
+async function fetchContent(pageName, renderCallback, fallbackData = null) {
     const cacheKey = `site:${pageName}`;
     const cachedData = localStorage.getItem(cacheKey);
+    let cachedContent;
 
     // 1. Immediately render cached data if available
     if (cachedData && renderCallback) {
         try {
-            renderCallback(JSON.parse(cachedData));
+            const parsed = JSON.parse(cachedData);
+            renderCallback(parsed);
+            cachedContent = parsed;
         } catch (e) {
             console.error("Failed to parse cached data", e);
         }
@@ -62,6 +65,13 @@ async function fetchContent(pageName, renderCallback) {
         }
     } catch (e) {
         console.log("Failed to fetch from worker, falling back to local JSON data", e);
+    }
+
+    if (!freshData && fallbackData) {
+        // A temporary outage should not replace previously published prices with seed data.
+        if (cachedContent) return cachedContent;
+        renderCallback?.(fallbackData);
+        return fallbackData;
     }
 
     if (!freshData) {
@@ -96,9 +106,9 @@ async function fetchContent(pageName, renderCallback) {
     return cachedData ? JSON.parse(cachedData) : null;
 }
 
-function renderPageHeading(id, data, heading = 'h1') {
+function renderPageHeading(id, data) {
     const section = document.getElementById(id);
-    const title = section?.querySelector(heading);
+    const title = section?.querySelector('h1');
     const lead = section?.querySelector('.lead');
     if (title && data.title) title.textContent = data.title;
     if (lead && data.subtitle) lead.textContent = data.subtitle;
@@ -189,31 +199,129 @@ function renderAboutContent(data) {
     if (cta) cta.innerHTML = `<h2>${data.cta.title}</h2><p>${data.cta.subtitle}</p><a href="${data.cta.buttonLink}" class="btn">${data.cta.buttonText}</a>`;
 }
 
-function renderSolutionsContent(data) {
-    renderPageHeading('solutions-header', data.header, 'h2');
+function serviceElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text) element.textContent = text;
+    return element;
+}
 
-    const services = document.getElementById('solutions-services');
-    if (services) {
-        services.innerHTML = data.services.map(s => `
-            <div class="card">
-                <h3>${s.title}</h3>
-                <p>${s.description}</p>
-                <ul class="solution-list">
-                    ${s.items.map(i => `<li>${i}</li>`).join('')}
-                </ul>
-            </div>
-        `).join('');
+function serviceLink(label, href, className) {
+    if (!label || !href?.trim()) return null;
+    try {
+        const url = new URL(href, document.baseURI);
+        if (!['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol)) return null;
+        const link = serviceElement('a', className, label);
+        link.href = url.href;
+        return link;
+    } catch {
+        return null;
+    }
+}
+
+function renderServiceCard(service, className, featured = false) {
+    const card = serviceElement('article', className);
+    const info = featured ? serviceElement('div', 'flow-content') : card;
+    if (featured) card.append(info);
+    info.append(serviceElement('h3', '', service.title));
+
+    if (service.price) {
+        const price = serviceElement('p', 'catalogue-price');
+        const amount = serviceElement('strong');
+        amount.append(serviceLink(service.price, service.priceLink) || service.price);
+        price.append(amount);
+        if (service.priceNote) price.append(` ${service.priceNote}`);
+        info.append(price);
+    }
+    const timing = [service.turnaround, service.hosting].filter(Boolean).join(' · ');
+    if (timing) info.append(serviceElement('p', 'catalogue-timing', timing));
+    if (service.description) info.append(serviceElement('p', '', service.description));
+
+    const items = service.items?.filter(item => item?.trim()) || [];
+    if (items.length) {
+        const list = serviceElement('ul', 'solution-list');
+        list.setAttribute('role', 'list');
+        list.append(...items.map(item => serviceElement('li', '', item)));
+        card.append(list);
+    }
+    return card;
+}
+
+function renderSolutionsContent(data) {
+    const container = document.getElementById('services-catalogue');
+    if (!container) return;
+    const { hero, businessServices, callToAction } = data.catalogue;
+    const banner = serviceElement('section', 'hero');
+    if (hero?.eyebrow) banner.append(serviceElement('p', 'eyebrow', hero.eyebrow));
+    banner.append(serviceElement('h1', '', hero?.title || 'Services Catalogue'));
+    if (hero?.subtitle) banner.append(serviceElement('p', 'lead', hero.subtitle));
+    const actions = serviceElement('div', 'actions');
+    const sections = [banner];
+
+    function renderGroup(id, group, gridClass, cardClass, featured = false) {
+        const services = group?.services?.filter(service => service.title?.trim());
+        if (!services?.length) return;
+        const section = serviceElement('section', 'section-stack catalogue-section');
+        section.id = id;
+        const heading = serviceElement('h2', '', group.title || group.menuLabel);
+        heading.id = `${id}-heading`;
+        section.setAttribute('aria-labelledby', heading.id);
+        section.append(heading);
+        if (group.description) section.append(serviceElement('p', 'prose', group.description));
+        const pricingLink = serviceLink(group.pricingLinkText, group.pricingLink);
+        if (pricingLink || group.pricingNote) {
+            const note = serviceElement('p');
+            if (pricingLink) note.append(pricingLink);
+            if (group.pricingNote) note.append(`${pricingLink ? ' ' : ''}${group.pricingNote}`);
+            section.append(note);
+        }
+        const grid = featured ? section : serviceElement('div', gridClass);
+        grid.append(...services.map(service => renderServiceCard(service, cardClass, featured)));
+        if (!featured) section.append(grid);
+        const jump = serviceLink(group.menuLabel || group.title, `#${id}`, 'btn btn-secondary');
+        if (jump) actions.append(jump);
+        sections.push(section);
     }
 
-    const process = document.getElementById('solutions-process');
-    if (process) {
-        process.innerHTML = `<h2>${data.process.title}</h2><ol class="card-grid process-grid" role="list">
-            ${data.process.steps.map(s => `<li class="panel flow-content">
-                <p class="meta" aria-hidden="true">${s.number}</p>
-                <h3>${s.title}</h3>
-                <p>${s.description}</p>
-            </li>`).join('')}
-        </ol>`;
+    for (const [key, id] of Object.entries(serviceGroups)) {
+        const featured = key === 'nonprofits';
+        renderGroup(id, data.catalogue[key], 'catalogue-grid', featured ? 'card catalogue-card catalogue-feature' : 'card catalogue-card', featured);
+    }
+    renderGroup('business-services', {
+        ...businessServices,
+        title: data.header?.title,
+        description: data.header?.subtitle,
+        services: data.services
+    }, 'solutions-grid', 'card');
+    if (actions.childElementCount) banner.append(actions);
+
+    if (data.process?.steps?.length) {
+        const process = serviceElement('section', 'section-stack');
+        const steps = serviceElement('ol', 'card-grid process-grid');
+        steps.setAttribute('role', 'list');
+        for (const step of data.process.steps) {
+            const item = serviceElement('li', 'panel flow-content');
+            const number = serviceElement('p', 'meta', step.number);
+            number.setAttribute('aria-hidden', 'true');
+            item.append(number, serviceElement('h3', '', step.title), serviceElement('p', '', step.description));
+            steps.append(item);
+        }
+        process.append(serviceElement('h2', '', data.process.title), steps);
+        sections.push(process);
+    }
+
+    if (callToAction) {
+        const callout = serviceElement('section', 'callout');
+        if (callToAction.title) callout.append(serviceElement('h2', '', callToAction.title));
+        if (callToAction.description) callout.append(serviceElement('p', '', callToAction.description));
+        const link = serviceLink(callToAction.buttonText, callToAction.buttonLink, 'btn');
+        if (link) callout.append(link);
+        if (callout.childElementCount) sections.push(callout);
+    }
+    container.replaceChildren(...sections);
+    if (!container.dataset.rendered) {
+        document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+        container.dataset.rendered = 'true';
     }
 }
 
@@ -364,8 +472,10 @@ document.addEventListener('DOMContentLoaded', () => {
         fetchContent('home', renderHomeContent);
     } else if (currentPage === 'about.html') {
         fetchContent('about', renderAboutContent);
-    } else if (currentPage === 'solutions.html') {
-        fetchContent('solutions', renderSolutionsContent);
+    } else if (document.getElementById('services-catalogue')) {
+        loadServicesDefaults().then(defaults => fetchContent('solutions', data => {
+            renderSolutionsContent(mergeServicesContent(data, defaults));
+        }, defaults));
     } else if (currentPage === 'impact.html') {
         fetchContent('impact', renderImpactContent);
     } else if (currentPage === 'portfolio.html') {

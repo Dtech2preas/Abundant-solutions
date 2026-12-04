@@ -275,6 +275,7 @@ nav a.active { text-decoration: underline; }
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
         gap: var(--grid-gap);
     }
+    .catalogue-feature > :only-child { grid-column: 1 / -1; }
     .catalogue-feature .solution-list {
         border-top: 0;
         border-inline-start: 1px solid var(--line);
