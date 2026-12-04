@@ -3,16 +3,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const navMenu = document.querySelector('nav ul');
 
     if (mobileNavToggle && navMenu) {
-        mobileNavToggle.addEventListener('click', () => {
-            navMenu.classList.toggle('show');
-            const isExpanded = navMenu.classList.contains('show');
-            mobileNavToggle.setAttribute('aria-expanded', isExpanded);
+        navMenu.id = 'primary-menu';
+        mobileNavToggle.setAttribute('aria-controls', navMenu.id);
+        const setMenu = isOpen => {
+            navMenu.classList.toggle('show', isOpen);
+            mobileNavToggle.setAttribute('aria-expanded', isOpen);
+            mobileNavToggle.textContent = isOpen ? '✕' : '☰';
+        };
 
-            // Simple icon toggle (hamburger to close)
-            if (isExpanded) {
-                mobileNavToggle.innerHTML = '&#10005;'; // X mark
-            } else {
-                mobileNavToggle.innerHTML = '&#9776;'; // Hamburger
+        mobileNavToggle.addEventListener('click', () => setMenu(!navMenu.classList.contains('show')));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && navMenu.classList.contains('show') && mobileNavToggle.offsetWidth) {
+                setMenu(false);
+                mobileNavToggle.focus();
             }
         });
     }
@@ -25,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const linkPage = link.getAttribute('href');
         if (linkPage === currentPage) {
             link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
         }
     });
 });
@@ -92,56 +96,65 @@ async function fetchContent(pageName, renderCallback) {
     return cachedData ? JSON.parse(cachedData) : null;
 }
 
+function renderPageHeading(id, data) {
+    const section = document.getElementById(id);
+    const title = section?.querySelector('h1');
+    const lead = section?.querySelector('.lead');
+    if (title && data.title) title.textContent = data.title;
+    if (lead && data.subtitle) lead.textContent = data.subtitle;
+}
+
+function updateImage(img, source, alt) {
+    if (!img || !source) return;
+    const fallback = img.dataset.fallbackSrc || img.getAttribute('src');
+    if (fallback) img.dataset.fallbackSrc = fallback;
+    img.alt = alt || img.alt;
+    img.onerror = () => {
+        img.onerror = null;
+        if (fallback && img.getAttribute('src') !== fallback) img.src = fallback;
+    };
+    img.src = source;
+}
+
 function renderHomeContent(data) {
-    const hero = document.getElementById('home-hero');
-    if (hero) {
-        hero.innerHTML = `
-            <h1>${data.hero.title}</h1>
-            <p>${data.hero.subtitle}</p>
-            <a href="${data.hero.buttonLink}" class="btn">${data.hero.buttonText}</a>
-        `;
+    renderPageHeading('home-hero', data.hero);
+    const primaryAction = document.getElementById('home-primary-action');
+    if (primaryAction && data.hero.buttonText && data.hero.buttonLink) {
+        primaryAction.textContent = data.hero.buttonText;
+        primaryAction.href = data.hero.buttonLink;
     }
 
     data.sections.forEach(sectionData => {
         const section = document.getElementById(`home-${sectionData.id}`);
         if (section) {
             const textContent = section.querySelector('.text-content');
-            const imageContainer = section.querySelector('.image-container');
+            const image = section.querySelector('.image-container img');
 
             if (textContent) {
                 let html = `<h2>${sectionData.title}</h2>`;
                 sectionData.paragraphs.forEach(p => { html += `<p>${p}</p>`; });
                 if (sectionData.buttonText) {
-                     html += `<a href="${sectionData.buttonLink}" class="btn" style="margin-top: 1rem;">${sectionData.buttonText}</a>`;
+                    html += `<a href="${sectionData.buttonLink}" class="btn btn-secondary">${sectionData.buttonText}</a>`;
                 }
                 textContent.innerHTML = html;
             }
 
-            if (imageContainer) {
-                imageContainer.innerHTML = `<img src="${sectionData.image}" alt="${sectionData.imageAlt}">`;
-            }
+            updateImage(image, sectionData.image, sectionData.imageAlt);
         }
     });
 }
 
 function renderAboutContent(data) {
-    const header = document.getElementById('about-header');
-    if (header) header.innerHTML = `<h2>${data.header.title}</h2>`;
+    renderPageHeading('about-header', data.header);
 
     const story = document.getElementById('about-story');
     if (story) story.innerHTML = `<h2>${data.story.title}</h2><p>${data.story.content}</p>`;
 
     const founder = document.getElementById('about-founder');
     if (founder) {
-        founder.innerHTML = `
-            <div class="founder-image">
-                <img src="${data.founder.image}" alt="${data.founder.imageAlt}">
-            </div>
-            <div class="founder-text flow-content">
-                <h2>${data.founder.title}</h2>
-                ${data.founder.paragraphs.map(p => `<p>${p}</p>`).join('')}
-            </div>
-        `;
+        founder.querySelector('.founder-text').innerHTML = `<h2>${data.founder.title}</h2>
+            ${data.founder.paragraphs.map(p => `<p>${p}</p>`).join('')}`;
+        updateImage(founder.querySelector('img'), data.founder.image, data.founder.imageAlt);
     }
 
     const mta = document.getElementById('about-more-than-agency');
@@ -152,39 +165,38 @@ function renderAboutContent(data) {
     const mv = document.getElementById('about-mission-vision');
     if (mv) {
         mv.innerHTML = `
-            <div class="flow-content">
-                <h2>${data.standFor.mission.title}</h2>
-                <ul>${data.standFor.mission.items.map(i => `<li style="margin-bottom: 10px; color: var(--text-light);">${i}</li>`).join('')}</ul>
+            <div class="panel flow-content">
+                <h3>${data.standFor.mission.title}</h3>
+                <ul>${data.standFor.mission.items.map(i => `<li>${i}</li>`).join('')}</ul>
             </div>
-            <div class="flow-content">
-                <h2>${data.standFor.vision.title}</h2>
+            <div class="panel flow-content">
+                <h3>${data.standFor.vision.title}</h3>
                 <p>${data.standFor.vision.content}</p>
             </div>
         `;
     }
 
     const cv = document.getElementById('about-core-values');
-    if (cv) cv.innerHTML = `<h2>${data.coreValues.title}</h2><ul>${data.coreValues.items.map(i => `<li style="margin-bottom: 10px; color: var(--text-light);">${i}</li>`).join('')}</ul>`;
+    if (cv) cv.innerHTML = `<h2>${data.coreValues.title}</h2><ul>${data.coreValues.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
 
     const wu = document.getElementById('about-why-us');
-    if (wu) wu.innerHTML = `<h2>${data.whyUs.title}</h2><ul>${data.whyUs.items.map(i => `<li style="margin-bottom: 10px; color: var(--text-light);">${i}</li>`).join('')}</ul>`;
+    if (wu) wu.innerHTML = `<h2>${data.whyUs.title}</h2><ul>${data.whyUs.items.map(i => `<li>${i}</li>`).join('')}</ul>`;
 
     const p = document.getElementById('about-partnerships');
     if (p) p.innerHTML = `<h2>${data.partnerships.title}</h2><p>${data.partnerships.content}</p><p><a href="impact.html">Learn more about our Impact and Partnerships</a>.</p>`;
 
     const cta = document.getElementById('about-cta');
-    if (cta) cta.innerHTML = `<h2>${data.cta.title}</h2><p>${data.cta.subtitle}</p><a href="${data.cta.buttonLink}" class="btn" style="margin-top: 1rem;">${data.cta.buttonText}</a>`;
+    if (cta) cta.innerHTML = `<h2>${data.cta.title}</h2><p>${data.cta.subtitle}</p><a href="${data.cta.buttonLink}" class="btn">${data.cta.buttonText}</a>`;
 }
 
 function renderSolutionsContent(data) {
-    const header = document.getElementById('solutions-header');
-    if (header) header.innerHTML = `<h2>${data.header.title}</h2><p style="margin: 0 auto;">${data.header.subtitle}</p>`;
+    renderPageHeading('solutions-header', data.header);
 
     const services = document.getElementById('solutions-services');
     if (services) {
         services.innerHTML = data.services.map(s => `
-            <div class="solution-item flow-content">
-                <h3>${s.title}</h3>
+            <div class="card">
+                <h2>${s.title}</h2>
                 <p>${s.description}</p>
                 <ul class="solution-list">
                     ${s.items.map(i => `<li>${i}</li>`).join('')}
@@ -195,36 +207,26 @@ function renderSolutionsContent(data) {
 
     const process = document.getElementById('solutions-process');
     if (process) {
-        let phtml = `<h2 style="text-align: center;">${data.process.title}</h2><div class="solutions-grid" style="margin-top: 3rem; gap: 2rem;">`;
-        data.process.steps.forEach((s, idx) => {
-            const isLast = idx === data.process.steps.length - 1;
-            const style = isLast ? ' grid-column: 1 / -1; text-align: center;' : '';
-            phtml += `
-                <div class="solution-item flow-content" style="margin-bottom: 0;${style}">
-                    <h3 style="margin-bottom: 0.5rem;">${s.number} — ${s.title}</h3>
-                    <p style="margin-bottom: 0;">${s.description}</p>
-                </div>
-            `;
-        });
-        phtml += `</div>`;
-        process.innerHTML = phtml;
+        process.innerHTML = `<h2>${data.process.title}</h2><ol class="card-grid process-grid" role="list">
+            ${data.process.steps.map(s => `<li class="panel flow-content">
+                <p class="meta" aria-hidden="true">${s.number}</p>
+                <h3>${s.title}</h3>
+                <p>${s.description}</p>
+            </li>`).join('')}
+        </ol>`;
     }
 }
 
 function renderImpactContent(data) {
-    const header = document.getElementById('impact-header');
-    if (header) header.innerHTML = `<h2>${data.header.title}</h2><p style="margin: 0 auto; max-width: 800px;">${data.header.subtitle}</p>`;
+    renderPageHeading('impact-header', data.header);
 
     const foundation = document.getElementById('impact-foundation');
     if (foundation) {
-        foundation.innerHTML = `
-            <div class="image-container"><img src="${data.foundation.image}" alt="${data.foundation.imageAlt}"></div>
-            <div class="text-content flow-content">
-                <h2>${data.foundation.title}</h2>
-                ${data.foundation.paragraphs.map(p => `<p>${p}</p>`).join('')}
-                <a href="${data.foundation.buttonLink}" class="btn" style="margin-top: 1rem;">${data.foundation.buttonText}</a>
-            </div>
-        `;
+        foundation.querySelector('.text-content').innerHTML = `
+            <h2>${data.foundation.title}</h2>
+            ${data.foundation.paragraphs.map(p => `<p>${p}</p>`).join('')}
+            <a href="${data.foundation.buttonLink}" class="btn">${data.foundation.buttonText}</a>`;
+        updateImage(foundation.querySelector('img'), data.foundation.image, data.foundation.imageAlt);
     }
 
     data.stories.forEach(story => {
@@ -232,30 +234,29 @@ function renderImpactContent(data) {
         if (!section) return;
 
         if (story.type === 'flow') {
-            let html = `<h2>${story.title}</h2><div style="margin-bottom: 2rem;">`;
-            if (story.subtitle) html += `<h3 style="margin-bottom: 0.2rem; color: var(--text-color); font-weight: bold;">${story.subtitle}</h3>`;
-            if (story.date) html += `<p style="font-weight: bold; margin-bottom: 1rem;">${story.date}</p>`;
+            const localPhotos = Array.from(section.querySelectorAll('.carousel-gallery img'), img => img.dataset.fallbackSrc || img.getAttribute('src'));
+            section.className = 'impact-story section-stack';
+            let html = `<h2>${story.title}</h2><div class="flow-content prose">`;
+            if (story.subtitle) html += `<h3>${story.subtitle}</h3>`;
+            if (story.date) html += `<p class="meta">${story.date}</p>`;
             story.content.forEach(p => { html += `<p>${p}</p>`; });
             if (story.quote) {
-                html += `<blockquote style="font-style: italic; border-left: 4px solid var(--primary-color); padding-left: 1rem; margin-bottom: 2rem; color: var(--text-light);">${story.quote}</blockquote>`;
+                html += `<blockquote>${story.quote}</blockquote>`;
             }
             html += `</div>`;
 
-            if (story.images && story.images.length > 0) {
-                 html += `<div class="carousel-gallery">`;
-                 story.images.forEach((img, i) => { html += `<img src="${img}" alt="${story.subtitle || story.title} ${i + 1}">`; });
-                 html += `</div>`;
-            }
             section.innerHTML = html;
+            appendGallery(section, story.images, 'carousel-gallery', story.subtitle || story.title, localPhotos);
         } else if (story.type === 'unboxed') {
-            section.innerHTML = `
-                <div class="image-container"><img src="${story.image}" alt="${story.imageAlt}"></div>
-                <div class="text-content flow-content">
-                    <h2>${story.title}</h2>
-                    <h3 style="color: var(--text-color); font-weight: bold;">${story.subtitle}</h3>
-                    ${story.content.map(p => `<p>${p}</p>`).join('')}
-                </div>
-            `;
+            section.className = 'unboxed-grid alt impact-story';
+            if (!section.querySelector('.text-content')) {
+                section.innerHTML = '<div class="text-content flow-content"></div><div class="image-container"><img loading="lazy" alt=""></div>';
+            }
+            section.querySelector('.text-content').innerHTML = `
+                <h2>${story.title}</h2>
+                <h3>${story.subtitle}</h3>
+                ${story.content.map(p => `<p>${p}</p>`).join('')}`;
+            updateImage(section.querySelector('img'), story.image, story.imageAlt);
         }
     });
 
@@ -263,71 +264,93 @@ function renderImpactContent(data) {
     if (commitment) {
         commitment.innerHTML = `
             <h2>${data.commitment.title}</h2>
-            <p style="margin: 0 auto; max-width: 800px;">${data.commitment.content}</p>
-            <p style="font-weight: bold; margin-top: 2rem; color: var(--primary-color);">${data.commitment.tagline}</p>
-            <a href="${data.commitment.buttonLink}" class="btn" style="margin-top: 1rem;">${data.commitment.buttonText}</a>
+            <p>${data.commitment.content}</p>
+            <p class="meta">${data.commitment.tagline}</p>
+            <a href="${data.commitment.buttonLink}" class="btn">${data.commitment.buttonText}</a>
         `;
     }
 }
 
+function appendGallery(parent, sources, className, title, fallbacks = []) {
+    if (!sources?.some(Boolean)) return;
+    const gallery = document.createElement('div');
+    gallery.className = className;
+    gallery.tabIndex = 0;
+    gallery.setAttribute('role', 'group');
+    gallery.setAttribute('aria-label', `${title} photos`);
+    sources.forEach((source, index) => {
+        if (!source) return;
+        const image = document.createElement('img');
+        image.loading = 'lazy';
+        image.alt = `${title} — photo ${index + 1}`;
+        if (fallbacks[index]) {
+            image.dataset.fallbackSrc = fallbacks[index];
+            updateImage(image, source);
+        } else {
+            image.onerror = () => {
+                image.remove();
+                if (!gallery.childElementCount) gallery.remove();
+            };
+            image.src = source;
+        }
+        gallery.appendChild(image);
+    });
+    parent.appendChild(gallery);
+}
+
 function renderPortfolioContent(data) {
-    const header = document.getElementById('portfolio-header');
-    if (header) header.innerHTML = `<h2>${data.header.title}</h2><p style="margin: 0 auto;">${data.header.subtitle}</p>`;
+    renderPageHeading('portfolio-header', data.header);
 
     const list = document.getElementById('portfolio-list');
     if (list) {
         if (data.items && data.items.length > 0) {
             list.innerHTML = '';
             data.items.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'card fade-in';
-
-                let galleryHTML = '';
-                if (item.gallery && item.gallery.length > 0) {
-                    galleryHTML = '<div class="gallery-slider" style="display: flex; overflow-x: auto; gap: 0.5rem; margin-top: 1rem; padding-bottom: 0.5rem;">';
-                    item.gallery.forEach(g => {
-                        if (g.image) {
-                            galleryHTML += `<img src="${g.image}" alt="Gallery image" style="height: 100px; width: auto; border-radius: 4px; flex-shrink: 0;">`;
-                        }
-                    });
-                    galleryHTML += '</div>';
-                }
+                const div = document.createElement('article');
+                div.className = 'card';
 
                 div.innerHTML = `
-                    <img src="${item.image}" alt="${item.title}" style="width:100%; height:auto; border-radius:8px; margin-bottom:1rem;">
-                    <h3>${item.title}</h3>
-                    <p><strong>Client:</strong> ${item.client}</p>
+                    <h2>${item.title}</h2>
+                    <p class="meta">${item.client}</p>
                     <p>${item.description}</p>
-                    ${galleryHTML}
                 `;
+                addCardImage(div, item.image);
+                appendGallery(div, item.gallery?.map(g => g.image), 'gallery-slider', item.title);
                 list.appendChild(div);
             });
         } else {
-            list.innerHTML = '<p>No portfolio items available at the moment.</p>';
+            list.innerHTML = '<p class="panel empty-state">No portfolio items available at the moment.</p>';
         }
     }
 }
 
+function addCardImage(card, source) {
+    if (!source) return;
+    const image = document.createElement('img');
+    image.className = 'card-media';
+    image.alt = '';
+    image.loading = 'lazy';
+    image.onerror = () => image.remove();
+    image.src = source;
+    card.prepend(image);
+}
+
 function renderContactContent(data) {
-    const header = document.getElementById('contact-header');
-    if (header) header.innerHTML = `<h2>${data.header.title}</h2><p style="margin: 0 auto;">${data.header.subtitle}</p>`;
+    renderPageHeading('contact-header', data.header);
 
     const info = document.getElementById('contact-info');
     if (info) {
-        // Keep social links intact
-        const socialLinks = info.querySelector('.social-links');
-        const socialHtml = socialLinks ? socialLinks.outerHTML : '';
-
-        info.innerHTML = `
-            <h3>Contact Information</h3>
-            <p><strong>Email:</strong> ${data.info.email}</p>
-            <p><strong>Phone:</strong> ${data.info.phone}</p>
-            <h3>Office Hours</h3>
-            <p>${data.info.officeHours}</p>
-            <h3>Follow Our Journey</h3>
-            <p>Connect with us on social media to see our latest projects and foundation updates.</p>
-            ${socialHtml}
-        `;
+        const email = info.querySelector('a[href^="mailto:"]');
+        const phone = info.querySelector('a[href^="tel:"]');
+        if (data.info.email) {
+            email.textContent = data.info.email;
+            email.href = `mailto:${data.info.email}`;
+        }
+        if (data.info.phone) {
+            phone.textContent = data.info.phone;
+            phone.href = `tel:${data.info.phone.replace(/[^+\d]/g, '')}`;
+        }
+        if (data.info.officeHours) info.querySelector('#office-hours').textContent = data.info.officeHours;
     }
 }
 

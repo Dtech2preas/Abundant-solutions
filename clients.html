@@ -28,58 +28,53 @@
     </header>
 
     <main>
-        <section class="page-header text-center padding-y">
-            <h1 id="clients-header-title" class="fade-in">Our Clients & Partners</h1>
+        <section class="page-header">
+            <h1 id="clients-header-title">Our Clients & Partners</h1>
         </section>
 
-        <section class="clients-section container padding-y">
-            <div id="clients-list" class="grid-layout fade-in" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem;">
+        <section aria-label="Client and partner listings">
+            <div id="clients-list" class="card-grid">
             </div>
         </section>
     </main>
 
-    <footer>
+    <footer class="site-footer-simple">
         <div class="footer-content">
             <p>&copy; 2026 Abundant Solutions. All rights reserved.</p>
         </div>
     </footer>
 
-    <script src="js/main.js"></script>
     <script src="js/script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                // NOTE: We rely on WORKER_URL which should be defined in js/script.js
-                // If it isn't defined, we will throw an error to fail fast instead of falling back to a hardcoded URL.
-                if (typeof WORKER_URL === 'undefined') {
-                    throw new Error('WORKER_URL is not defined. Ensure js/script.js is loaded.');
-                }
-                const API_URL = `${WORKER_URL}/api`;
-
-                const res = await fetch(`${API_URL}/clients`);
-                if (res.ok) {
-                    const { data } = await res.json();
-                    document.getElementById('clients-header-title').textContent = data.header.title;
-
-                    const list = document.getElementById('clients-list');
-                    if (data.items && data.items.length > 0) {
-                        data.items.forEach(client => {
-                            const div = document.createElement('div');
-                            div.className = 'fade-in';
-                            div.innerHTML = `
-                                <a href="${client.website}" target="_blank" title="${client.name}">
-                                    <img src="${client.logo}" alt="${client.name}" style="max-width:200px; max-height:100px; filter: grayscale(100%); transition: filter 0.3s;" onmouseover="this.style.filter='grayscale(0%)'" onmouseout="this.style.filter='grayscale(100%)'">
-                                </a>
-                            `;
-                            list.appendChild(div);
-                        });
-                    } else {
-                        list.innerHTML = '<p>No clients listed yet.</p>';
-                    }
+                const data = await fetchContent('clients');
+                const list = document.getElementById('clients-list');
+                if (data?.header?.title) document.getElementById('clients-header-title').textContent = data.header.title;
+                if (data?.items?.length) {
+                    data.items.forEach(client => {
+                        const link = document.createElement('a');
+                        link.className = 'card client-card';
+                        link.href = client.website;
+                        link.target = '_blank';
+                        link.rel = 'noopener';
+                        link.textContent = client.name;
+                        if (client.logo) {
+                            const logo = document.createElement('img');
+                            logo.alt = client.name;
+                            logo.loading = 'lazy';
+                            logo.onerror = () => { link.textContent = client.name; };
+                            logo.src = client.logo;
+                            link.replaceChildren(logo);
+                        }
+                        list.appendChild(link);
+                    });
+                } else {
+                    list.innerHTML = '<p class="panel empty-state">No clients listed yet.</p>';
                 }
             } catch (error) {
                 console.error('Error fetching clients:', error);
-                document.getElementById('clients-list').innerHTML = '<p>Failed to load clients.</p>';
+                document.getElementById('clients-list').innerHTML = '<p class="panel empty-state">Failed to load clients.</p>';
             }
         });
     </script>

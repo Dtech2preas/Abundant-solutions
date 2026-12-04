@@ -5,42 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Solutions - Abundant Solutions</title>
     <link rel="stylesheet" href="css/styles.css">
-    <style>
-        .solutions-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 4rem;
-            margin-top: 3rem;
-        }
-        @media (min-width: 768px) {
-            .solutions-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-        .solution-item h3 {
-            font-size: calc(var(--font-size-heading) * 0.9);
-            margin-bottom: 1rem;
-            color: var(--primary-color);
-        }
-        .solution-list {
-            list-style-type: none;
-            margin-top: 1rem;
-        }
-        .solution-list li {
-            margin-bottom: 0.5rem;
-            color: var(--text-light);
-            position: relative;
-            padding-left: 1.5rem;
-        }
-        .solution-list li::before {
-            content: "•";
-            color: var(--secondary-color);
-            position: absolute;
-            left: 0;
-            font-size: 1.2em;
-            line-height: 1;
-        }
-    </style>
 </head>
 <body>
         <header>
@@ -64,14 +28,14 @@
     </header>
 
     <main>
-        <div class="flow-content" style="text-align: center;" id="solutions-header">
-            <h2>Our Solutions</h2>
-            <p style="margin: 0 auto;">Comprehensive strategies designed to cultivate growth and success.</p>
-        </div>
+        <section class="page-header" id="solutions-header">
+            <h1>Our Solutions</h1>
+            <p class="lead">Comprehensive strategies designed to cultivate growth and success.</p>
+        </section>
 
         <div class="solutions-grid" id="solutions-services">
-            <div class="solution-item flow-content">
-                <h3>Marketing & Branding</h3>
+            <div class="card">
+                <h2>Marketing & Branding</h2>
                 <p>Your brand is your story. We help you tell it authentically and connect with your audience effectively through tailored marketing and clear communication strategies.</p>
                 <ul class="solution-list">
                     <li>Marketing Consultation</li>
@@ -83,8 +47,8 @@
                 </ul>
             </div>
 
-            <div class="solution-item flow-content">
-                <h3>Public Relations & Events</h3>
+            <div class="card">
+                <h2>Public Relations & Events</h2>
                 <p>Build trust and foster meaningful relationships with your target audience. We help you manage your reputation and create memorable experiences.</p>
                 <ul class="solution-list">
                     <li>Public Relations Strategy</li>
@@ -95,8 +59,8 @@
                 </ul>
             </div>
 
-            <div class="solution-item flow-content">
-                <h3>Enterprise Development</h3>
+            <div class="card">
+                <h2>Enterprise Development</h2>
                 <p>We provide actionable strategies and planning to help your business start, develop, and scale sustainably.</p>
                 <ul class="solution-list">
                     <li>Enterprise Development Solutions</li>
@@ -107,8 +71,8 @@
                 </ul>
             </div>
 
-            <div class="solution-item flow-content">
-                <h3>Career Support</h3>
+            <div class="card">
+                <h2>Career Support</h2>
                 <p>We support individuals in advancing their professional journeys through mentorship, guidance, and application assistance.</p>
                 <ul class="solution-list">
                     <li>CV Development</li>
@@ -118,8 +82,8 @@
                 </ul>
             </div>
 
-            <div class="solution-item flow-content">
-                <h3>Branded Merchandise & Production</h3>
+            <div class="card">
+                <h2>Branded Merchandise & Production</h2>
                 <p>Enhance your brand visibility with high-quality, impactful physical products. We manage the production and execution of custom branded materials.</p>
                 <ul class="solution-list">
                     <li>Corporate Branding & Promotional Materials</li>
@@ -131,47 +95,49 @@
             </div>
         </div>
 
-        <div class="flow-content" style="margin-top: 5rem;" id="solutions-process">
-            <h2 style="text-align: center;">Our Process</h2>
-            <div class="solutions-grid" style="margin-top: 3rem; gap: 2rem;">
-                <div class="solution-item flow-content" style="margin-bottom: 0;">
-                    <h3 style="margin-bottom: 0.5rem;">01 — Consultation</h3>
-                    <p style="margin-bottom: 0;">Understand the client's needs and objectives.</p>
-                </div>
-                <div class="solution-item flow-content" style="margin-bottom: 0;">
-                    <h3 style="margin-bottom: 0.5rem;">02 — Tailored Planning</h3>
-                    <p style="margin-bottom: 0;">Develop a solution based on the client's requirements.</p>
-                </div>
-                <div class="solution-item flow-content" style="margin-bottom: 0;">
-                    <h3 style="margin-bottom: 0.5rem;">03 — Production & Execution</h3>
-                    <p style="margin-bottom: 0;">Create and deliver the agreed service or product.</p>
-                </div>
-                <div class="solution-item flow-content" style="margin-bottom: 0;">
-                    <h3 style="margin-bottom: 0.5rem;">04 — Quality Review</h3>
-                    <p style="margin-bottom: 0;">Check the work for accuracy, consistency and alignment with specifications.</p>
-                </div>
-                <div class="solution-item flow-content" style="margin-bottom: 0; grid-column: 1 / -1; text-align: center;">
-                    <h3 style="margin-bottom: 0.5rem;">05 — Feedback & Improvement</h3>
-                    <p style="margin-bottom: 0;">Collect client feedback and make improvements where necessary.</p>
-                </div>
-            </div>
-        </div>
+        <section class="section-stack" id="solutions-process">
+            <h2>Our Process</h2>
+            <ol class="card-grid process-grid" role="list">
+                <li class="panel flow-content">
+                    <p class="meta" aria-hidden="true">01</p>
+                    <h3>Consultation</h3>
+                    <p>Understand the client's needs and objectives.</p>
+                </li>
+                <li class="panel flow-content">
+                    <p class="meta" aria-hidden="true">02</p>
+                    <h3>Tailored Planning</h3>
+                    <p>Develop a solution based on the client's requirements.</p>
+                </li>
+                <li class="panel flow-content">
+                    <p class="meta" aria-hidden="true">03</p>
+                    <h3>Production & Execution</h3>
+                    <p>Create and deliver the agreed service or product.</p>
+                </li>
+                <li class="panel flow-content">
+                    <p class="meta" aria-hidden="true">04</p>
+                    <h3>Quality Review</h3>
+                    <p>Check the work for accuracy, consistency and alignment with specifications.</p>
+                </li>
+                <li class="panel flow-content">
+                    <p class="meta" aria-hidden="true">05</p>
+                    <h3>Feedback & Improvement</h3>
+                    <p>Collect client feedback and make improvements where necessary.</p>
+                </li>
+            </ol>
+        </section>
+
+        <section class="callout">
+            <h2>Not sure where to start?</h2>
+            <p>Talk to us about your goals and we’ll help you choose the right service.</p>
+            <a href="contact.html" class="btn">Book a Consultation</a>
+        </section>
     </main>
 
     <footer>
     <div class="footer-content">
         <p>© 2026 Abundant Solutions. All rights reserved.</p>
 
-        <div class="social-links" style="
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 10px 16px;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 0 15px;
-        ">
+        <div class="social-links">
             <a href="https://www.linkedin.com/company/abundance-projects/">LinkedIn</a>
             <a href="https://www.tiktok.com/@abundant_solutions2">TikTok</a>
             <a href="https://www.linkedin.com/company/abundance-projects/">Youtube</a>
