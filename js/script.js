@@ -96,9 +96,9 @@ async function fetchContent(pageName, renderCallback) {
     return cachedData ? JSON.parse(cachedData) : null;
 }
 
-function renderPageHeading(id, data) {
+function renderPageHeading(id, data, heading = 'h1') {
     const section = document.getElementById(id);
-    const title = section?.querySelector('h1');
+    const title = section?.querySelector(heading);
     const lead = section?.querySelector('.lead');
     if (title && data.title) title.textContent = data.title;
     if (lead && data.subtitle) lead.textContent = data.subtitle;
@@ -190,13 +190,13 @@ function renderAboutContent(data) {
 }
 
 function renderSolutionsContent(data) {
-    renderPageHeading('solutions-header', data.header);
+    renderPageHeading('solutions-header', data.header, 'h2');
 
     const services = document.getElementById('solutions-services');
     if (services) {
         services.innerHTML = data.services.map(s => `
             <div class="card">
-                <h2>${s.title}</h2>
+                <h3>${s.title}</h3>
                 <p>${s.description}</p>
                 <ul class="solution-list">
                     ${s.items.map(i => `<li>${i}</li>`).join('')}
